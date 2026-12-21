@@ -1,0 +1,32 @@
+# Plano B (sem Cloudflare Tunnel): o Caddy recebe o tráfego do Cloudflare em
+# 80/443 e repassa para o Next.js (serviço "web" do compose.yaml).
+#
+# Cloudflare: DNS do domínio e do www "proxied" (nuvem laranja) e SSL/TLS em
+# "Full (strict)". O certificado é o Certificado de Origem do Cloudflare
+# (SSL/TLS → Origin Server → Create Certificate), salvo fora do git em
+# deploy/certs/origin.pem e deploy/certs/origin.key — sem ACME/Let's Encrypt.
+#
+# SITE_DOMAIN vem do .env (ex.: ruibarbosa.com.br, sem https:// e sem barra).
+
+{$SITE_DOMAIN}, www.{$SITE_DOMAIN} {
+	tls /etc/caddy/certs/origin.pem /etc/caddy/certs/origin.key
+
+	# Opcional (recomendado no plano B) — Authenticated Origin Pulls (mTLS):
+	# o Cloudflare apresenta um certificado de cliente ao conectar na origem.
+	# Exigindo-o, quem descobrir o IP da VPS não fala direto com o Caddy (nem
+	# forja CF-Connecting-IP para burlar o rate limit do formulário).
+	#  1) Salve a CA de origin-pull do Cloudflare em
+	#     deploy/certs/cloudflare-origin-pull-ca.pem
+	#     (https://developers.cloudflare.com/ssl/static/authenticated_origin_pull_ca.pem)
+	#  2) Ative SSL/TLS → Origin Server → Authenticated Origin Pulls no painel.
+	#  3) Troque a linha "tls" acima pelo bloco abaixo e rode o deploy de novo.
+	# tls /etc/caddy/certs/origin.pem /etc/caddy/certs/origin.key {
+	# 	client_auth {
+	# 		mode require_and_verify
+	# 		trust_pool file /etc/caddy/certs/cloudflare-origin-pull-ca.pem
+	# 	}
+	# }
+
+	encode zstd gzip
+	reverse_proxy web:3000
+}

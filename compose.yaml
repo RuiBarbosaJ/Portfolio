@@ -1,0 +1,114 @@
+# Portfólio Rui Barbosa — produção em VPS (Docker Engine + Compose v2.24+).
+#
+#   cp .env.example .env    # preencha
+#   scripts/deploy.sh       # build + up -d + espera o web ficar healthy
+#
+# Formas de colocar no ar (escolha no .env):
+#   VPS com Traefik + túnel já instalados (kit): COMPOSE_FILE=compose.yaml:compose.vps.yaml
+#           → o web entra na rede "proxy" do Traefik, sem publicar porta.
+#   Outros servidores (alternativas, desligadas por padrão), via COMPOSE_PROFILES:
+#     tunnel  Cloudflare Tunnel próprio, sem portas abertas. No painel do
+#             Cloudflare, o hostname público aponta para http://web:3000.
+#     proxy   Caddy em 80/443 com o Certificado de Origem do Cloudflare (deploy/Caddyfile).
+#
+# Serviços:
+#   web     Next.js standalone (sempre ativo). Fora do kit, a porta fica só no
+#           127.0.0.1 da VPS, para diagnóstico via SSH — nunca exposta à internet.
+#   tunnel  perfil "tunnel".
+#   caddy   perfil "proxy".
+
+name: rui-portfolio
+
+x-logging: &logging
+  driver: local
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  web:
+    build:
+      context: .
+      args:
+        # Entra no bundle no build: mudou no .env → rode o deploy de novo.
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-}
+        APP_VERSION: ${APP_VERSION:-dev}
+    image: rui-portfolio:latest
+    restart: unless-stopped
+    # Só o que o app lê em runtime. Sem env_file de propósito: o token do
+    # túnel (e o resto do .env) não deve chegar ao processo do Next.js.
+    environment:
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      CONTACT_TO_EMAIL: ${CONTACT_TO_EMAIL:-}
+      CONTACT_FROM_EMAIL: ${CONTACT_FROM_EMAIL:-}
+    # Só no 127.0.0.1 (diagnóstico via SSH). O compose.vps.yaml remove esta
+    # porta: no kit, o tráfego chega pelo Traefik na rede "proxy".
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3000}:3000"
+    healthcheck:
+      # wget do busybox (imagem alpine); curl não existe na imagem.
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+      start_interval: 2s
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    # Sistema de arquivos somente leitura; só o cache do Next (otimizador de
+    # imagens) e o /tmp são graváveis. Se um dia houver ISR/revalidate, o Next
+    # também vai querer gravar em .next/server — reveja esta parte.
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m
+    volumes:
+      - next_cache:/app/.next/cache
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    logging: *logging
+
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    profiles: ["tunnel"]
+    command: tunnel --no-autoupdate run
+    environment:
+      # Sem ":?" de propósito: com o perfil inativo o compose não pode quebrar.
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    depends_on:
+      web:
+        condition: service_healthy
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    logging: *logging
+
+  caddy:
+    image: caddy:2-alpine
+    profiles: ["proxy"]
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      # origin.pem / origin.key (e, opcional, a CA de origin-pull). Fora do git.
+      - ./deploy/certs:/etc/caddy/certs:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:-}
+    depends_on:
+      web:
+        condition: service_healthy
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    logging: *logging
+
+volumes:
+  next_cache:
+  caddy_data:
+  caddy_config:

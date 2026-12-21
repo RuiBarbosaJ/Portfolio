@@ -1,0 +1,22 @@
+# Contexto do build da imagem (Dockerfile / compose.yaml): só o que o
+# `next build` precisa. Fora: dependências e artefatos locais, segredos, git,
+# arquivos de deploy (deploy/certs tem chaves privadas) e documentação —
+# assim, mudar só docs/deploy não invalida o cache do build na VPS.
+node_modules
+.next
+.git
+.vercel
+qa-artifacts
+*.log
+*.tsbuildinfo
+.env*
+!.env.example
+Dockerfile
+.dockerignore
+compose*.yaml
+deploy
+scripts/deploy.sh
+.claude
+README.md
+CLAUDE.md
+AGENTS.md

@@ -1,40 +1,38 @@
-import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Geist_Mono, Inter, Syne } from "next/font/google";
+import type { ReactNode } from "react";
+import { AppProviders } from "@/components/providers/app-providers";
+import { preloaderBootScript } from "@/components/ui/preloader";
+import { siteConfig } from "@/data/site-config";
+import { motionBootScript } from "@/lib/motion-boot";
 import "./globals.css";
 
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-});
-
-const siteUrl = "https://ruibarbosa.dev";
-const siteName = "Rui Barbosa";
-const title = "Rui Barbosa — Desenvolvedor Web";
-const description =
-  "Desenvolvedor especializado em React, TypeScript e Node.js. Em transição da área administrativa para tecnologia, aplicando organização e visão de negócio no desenvolvimento web.";
+const syne = Syne({ subsets: ["latin"], variable: "--font-syne", display: "swap" });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title: {
-    default: title,
-    template: `%s | ${siteName}`,
+  metadataBase: new URL(siteConfig.url),
+  title: { default: siteConfig.title, template: `%s — ${siteConfig.name}` },
+  description: siteConfig.description,
+  applicationName: siteConfig.name,
+  authors: [{ name: siteConfig.name, url: siteConfig.url }],
+  creator: siteConfig.name,
+  publisher: siteConfig.name,
+  keywords: [...siteConfig.keywords],
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    locale: "pt_BR",
+    url: "/",
+    siteName: siteConfig.name,
+    title: siteConfig.title,
+    description: siteConfig.description,
   },
-  description,
-  keywords: [
-    "desenvolvedor web júnior",
-    "react",
-    "typescript",
-    "next.js",
-    "node.js",
-    "desenvolvedor frontend",
-    "desenvolvedor fullstack",
-    "portfolio desenvolvedor",
-    "imperatriz maranhão",
-  ],
-  authors: [{ name: "Rui Barbosa", url: siteUrl }],
-  creator: "Rui Barbosa",
-  alternates: {
-    canonical: siteUrl,
+  twitter: {
+    card: "summary_large_image",
+    title: siteConfig.title,
+    description: siteConfig.description,
   },
   robots: {
     index: true,
@@ -42,27 +40,46 @@ export const metadata: Metadata = {
     googleBot: {
       index: true,
       follow: true,
-      "max-video-preview": -1,
       "max-image-preview": "large",
       "max-snippet": -1,
+      "max-video-preview": -1,
     },
   },
-  icons: {
-    icon: "/favicon.ico",
-    shortcut: "/favicon.ico",
-    apple: "/apple-touch-icon.png",
-  },
-  manifest: "/site.webmanifest",
+  // iOS: não transformar telefone/e-mail em links azuis (paleta P&B estrita).
+  formatDetection: { telephone: false, email: false, address: false },
+  category: "technology",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export const viewport: Viewport = {
+  themeColor: "#000000",
+  colorScheme: "dark",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
+
+/** Sem JS: conteúdo com reveal nunca fica invisível. */
+const noScriptStyles = "<style>[data-reveal]{opacity:1!important;transform:none!important}</style>";
+
+export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="pt-BR">
-      <body className={`${inter.variable} antialiased`}>{children}</body>
+    <html
+      lang="pt-BR"
+      className={`${syne.variable} ${inter.variable} ${geistMono.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        {/* Antes da 1ª pintura: preloader (1× por sessão) e a preferência "Pausar animações". */}
+        <script dangerouslySetInnerHTML={{ __html: preloaderBootScript + motionBootScript }} />
+        <noscript dangerouslySetInnerHTML={{ __html: noScriptStyles }} />
+      </head>
+      <body>
+        <a href="#conteudo" className="skip-link">
+          Pular para o conteúdo
+        </a>
+        <AppProviders>{children}</AppProviders>
+        <div aria-hidden="true" className="grain" />
+      </body>
     </html>
   );
 }
