@@ -81,10 +81,9 @@ em componentes). Microcopy de uma seção pode ficar como constante no topo do p
   cair no `<body>`: botão que some ou trava usa `aria-disabled` + guarda no handler (não `disabled`),
   o passo 4 do configurador foca o Nome, o resultado do envio fica numa região `role="status"`
   sempre montada, o drawer abre focando o título e "Quero um projeto assim" foca o configurador.
-- Movimento > 5 s (WCAG 2.2.2): tecla "Pausar animações" (`ui/motion-toggle.tsx`, header no
-  desktop, menu no mobile) grava `<html data-motion="paused">` + localStorage (aplicado antes da
-  pintura por `lib/motion-boot.ts`). O CSS pausa **só os loops** (lista no fim do `globals.css`)
-  e o WebGL congela após a entrada. Loop novo em CSS → acrescente o seletor nessa lista.
+- Movimento contínuo (faixa, pulsos, miras, metal): **sem** tecla "Pausar animações" — removida
+  a pedido do Rui (dez/2026); não recriar sem ele pedir. Só `prefers-reduced-motion` para tudo.
+  Custo aceito: o critério WCAG 2.2.2 (Pausar, parar, ocultar · nível A) deixa de ser atendido.
 - Links `target="_blank"`: `<NewTabHint />` (ou `NEW_TAB_SUFFIX` em `aria-label`). Nomes repetidos
   ("Visitar projeto") levam o nome do projeto em `sr-only`.
 - Headline do hero: versos **sem** `whitespace-nowrap` (com espaçamento de texto do 1.4.12 eles

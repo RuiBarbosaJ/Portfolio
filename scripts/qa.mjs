@@ -336,31 +336,6 @@ async function runViewport(browser, viewport) {
   const focusedId = await page.evaluate(() => document.activeElement?.id || document.activeElement?.tagName);
   check(scope, focusedId === "orcamento", "Enter em âncora leva o foco à seção de destino", `foco ficou em ${focusedId}`);
 
-  // 8c) "Pausar animações" (WCAG 2.2.2): congela os loops, persiste no reload e volta
-  if (scope === "desktop") {
-    const pauseKey = 'header button[aria-label="Pausar animações"]';
-    await page.locator(pauseKey).click();
-    await page.waitForTimeout(300);
-    const pausedState = await page.evaluate((selector) => ({
-      flag: document.documentElement.dataset.motion ?? "on",
-      pressed: document.querySelector(selector)?.getAttribute("aria-pressed"),
-      marquee: getComputedStyle(document.querySelector(".animate-marquee")).animationPlayState,
-    }), pauseKey);
-    await page.reload({ waitUntil: "networkidle" });
-    await page.waitForTimeout(800);
-    const persisted = await page.evaluate(() => document.documentElement.dataset.motion ?? "on");
-    await page.locator(pauseKey).click();
-    await page.waitForTimeout(300);
-    const resumed = await page.evaluate(() => document.documentElement.dataset.motion ?? "on");
-    run.checks.motionToggle = { ...pausedState, persisted, resumed };
-    check(
-      scope,
-      pausedState.flag === "paused" && pausedState.pressed === "true" && pausedState.marquee === "paused" && persisted === "paused" && resumed === "on",
-      "Pausar animações congela os loops, persiste no reload e volta",
-      `pausa: ${JSON.stringify(run.checks.motionToggle)}`,
-    );
-  }
-
   // 9) Menu mobile
   if (scope === "mobile") {
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
@@ -376,8 +351,6 @@ async function runViewport(browser, viewport) {
     run.checks.mobileMenu = menu;
     check(scope, menu && menu.height >= menu.viewport - 1, "menu fullscreen (100dvh)", `menu ${JSON.stringify(menu)}`);
     check(scope, menu?.inert, "conteúdo inerte com menu aberto", "main não ficou inert");
-    const menuPause = await page.locator('#menu-mobile button[aria-pressed]', { hasText: "Pausar animações" }).count();
-    check(scope, menuPause === 1, "menu mobile tem a tecla Pausar animações", `tecla de pausa no menu: ${menuPause}`);
     run.screenshots.push(await shot(page, "10-menu-mobile", scope));
     await page.keyboard.press("Escape");
     await page.waitForTimeout(500);

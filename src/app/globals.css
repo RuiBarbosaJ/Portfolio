@@ -991,7 +991,7 @@
   .hero-echo {
     display: none;
   }
-  /* Estado "ligado" (filtros, pausa) não pode depender só de cor de fundo. */
+  /* Estado "ligado" (filtros de projetos) não pode depender só de cor de fundo. */
   button[aria-pressed="true"] {
     outline: 2px solid Highlight;
     outline-offset: 2px;
@@ -1004,41 +1004,6 @@
   .step-bar[data-on] {
     background: CanvasText;
   }
-}
-
-/* ─── Tecla "Pausar animações" (WCAG 2.2.2) ─────────────────────── */
-
-.motion-toggle {
-  border: 1px solid var(--color-line);
-  background: transparent;
-  color: var(--color-fg);
-  transition:
-    background-color 0.35s var(--ease-out-expo),
-    color 0.35s var(--ease-out-expo),
-    border-color 0.35s var(--ease-out-expo);
-}
-.motion-toggle:hover {
-  border-color: var(--color-line-strong);
-}
-/* Pressionada = acesa, como a tecla principal do painel do hero. */
-.motion-toggle[aria-pressed="true"] {
-  border-color: var(--color-white);
-  background: var(--color-white);
-  color: var(--color-void);
-}
-
-/* Pausa só os loops (faixa, pulsos, miras, orbe, varredura); entradas únicas seguem normais. */
-html[data-motion="paused"] .animate-marquee,
-html[data-motion="paused"] .animate-pulse-dot,
-html[data-motion="paused"] .deck-led::after,
-html[data-motion="paused"] .attention::before,
-html[data-motion="paused"] .metal-orb::before,
-html[data-motion="paused"] .blueprint-scan {
-  animation-play-state: paused;
-}
-/* A mira tem 2 animações: a entrada (1×) termina; só o "respirar" (∞) congela. */
-html[data-motion="paused"] .deck-lock > span {
-  animation-play-state: running, paused;
 }
 
 @keyframes rb-lock-on {

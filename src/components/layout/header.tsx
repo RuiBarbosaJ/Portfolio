@@ -6,7 +6,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { InstagramIcon, WhatsAppIcon } from "@/components/icons/brand-icons";
 import { ButtonLabel } from "@/components/ui/button-label";
 import { Magnetic } from "@/components/ui/magnetic";
-import { MotionToggle } from "@/components/ui/motion-toggle";
 import { siteConfig } from "@/data/site-config";
 import { getLenis } from "@/lib/scroll";
 import { whatsappUrl } from "@/lib/whatsapp";
@@ -118,7 +117,6 @@ export function Header() {
           <span className="hidden xl:inline-flex">
             <StatusBadge />
           </span>
-          <MotionToggle className="hidden lg:inline-flex" />
           <Magnetic className="hidden xs:inline-flex">
             <a href="#orcamento" data-cursor="ORÇAMENTO" className="btn btn-primary px-4 md:px-5">
               <ButtonLabel>Iniciar Projeto</ButtonLabel>
@@ -210,7 +208,6 @@ export function Header() {
                     <NewTabHint />
                   </a>
                 </div>
-                <MotionToggle variant="row" />
               </motion.div>
             </div>
           </motion.div>

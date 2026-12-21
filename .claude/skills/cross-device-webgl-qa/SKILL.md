@@ -70,5 +70,4 @@ abrindo o app · notebook com GPU integrada: FPS do metal e a queda de DPR pelo
 `PerformanceMonitor` · monitor 4K/ultrawide: composição do hero · zoom de 200% e navegação
 só por teclado (foco visível, Esc fecha dialog/menu) · aba em segundo plano: o canvas pausa ·
 leitor de tela (VoiceOver no iPhone, TalkBack/NVDA): anúncio do resultado do envio, menu mobile
-e drawer · escala de fonte do sistema em 200% (Android/iOS): nada cortado · "Pausar animações"
-congela faixa, pulsos e metal e continua pausado ao recarregar.
+e drawer · escala de fonte do sistema em 200% (Android/iOS): nada cortado.

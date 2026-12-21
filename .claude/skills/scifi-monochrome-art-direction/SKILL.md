@@ -57,7 +57,7 @@ Preto absoluto, linhas finas, rótulos em mono, tipografia enorme e um único ef
   "briefing em 4 passos"), ação embaixo, hairlines entre teclas e a tecla principal branca
   com a mira por dentro. Reaproveite essa linguagem antes de criar um grupo de botões novo.
 - **Estados ligados = tecla acesa**: toggles (`aria-pressed`) acendem em branco com texto
-  preto, como a tecla "Pausar animações" do header (`motion-toggle.tsx`). Nunca sinalize
+  preto, como os filtros de projetos (`projects-section.tsx`). Nunca sinalize
   estado só por cor de borda; em `forced-colors` o estado ganha contorno `Highlight`.
 - Evite: hero centralizado + subtítulo + 2 botões + 3 cards iguais; seções todas com o
   mesmo esqueleto; ícones decorativos sem função.
