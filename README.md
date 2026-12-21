@@ -573,10 +573,9 @@ ficam em `qa-artifacts/`. Protocolo completo: `.claude/skills/cross-device-webgl
   instantâneas.
 - Cursor customizado só com mouse/trackpad. Em touch fica o comportamento nativo.
 - Alvos de toque ≥ 44×44 px, `lang="pt-BR"`, foco visível, menu e dialogs fecham com Esc.
-- WCAG 2.2 AA: axe sem violações (320 → 1440 px, menu, drawer e os 4 passos do configurador);
-  tecla **Pausar animações** (header no desktop, menu no mobile) congela faixa, pulsos e metal
-  e fica salva no navegador; foco nunca se perde no configurador; resultado do envio anunciado
-  para leitores de tela; texto ampliado (200%) e espaçamento de texto aumentado sem cortes;
+- axe sem violações de WCAG 2.2 AA (320 → 1440 px, menu, drawer e os 4 passos do
+  configurador); foco nunca se perde no configurador; resultado do envio anunciado para
+  leitores de tela; texto ampliado (200%) e espaçamento de texto aumentado sem cortes;
   modo de alto contraste do sistema (`forced-colors`) com estados visíveis.
 
 ## Licenças

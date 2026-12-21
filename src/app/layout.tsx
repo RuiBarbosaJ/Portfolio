@@ -4,7 +4,6 @@ import type { ReactNode } from "react";
 import { AppProviders } from "@/components/providers/app-providers";
 import { preloaderBootScript } from "@/components/ui/preloader";
 import { siteConfig } from "@/data/site-config";
-import { motionBootScript } from "@/lib/motion-boot";
 import "./globals.css";
 
 const syne = Syne({ subsets: ["latin"], variable: "--font-syne", display: "swap" });
@@ -69,8 +68,8 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
       suppressHydrationWarning
     >
       <head>
-        {/* Antes da 1ª pintura: preloader (1× por sessão) e a preferência "Pausar animações". */}
-        <script dangerouslySetInnerHTML={{ __html: preloaderBootScript + motionBootScript }} />
+        {/* Antes da 1ª pintura: preloader (1× por sessão). */}
+        <script dangerouslySetInnerHTML={{ __html: preloaderBootScript }} />
         <noscript dangerouslySetInnerHTML={{ __html: noScriptStyles }} />
       </head>
       <body>

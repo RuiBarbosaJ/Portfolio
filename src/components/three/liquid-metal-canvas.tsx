@@ -5,7 +5,6 @@ import { Canvas, useFrame, useThree, type RootState } from "@react-three/fiber";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { useRenderActivity } from "@/hooks/use-render-activity";
-import { useMotionPaused } from "@/lib/motion-preference";
 import { liquidMetalFragmentShader, liquidMetalVertexShader } from "./shaders";
 
 /**
@@ -164,9 +163,6 @@ export default function LiquidMetalCanvas({
   const config = TIER_CONFIG[tier];
   const containerRef = useRef<HTMLDivElement>(null);
   const active = useRenderActivity(containerRef);
-  // "Pausar animações" (WCAG 2.2.2): desenha o 1º quadro e congela nele.
-  const paused = useMotionPaused();
-  const [drawn, setDrawn] = useState(false);
   const [dpr, setDpr] = useState<number>(() => (config.dpr[0] + config.dpr[1]) / 2);
   const floorHits = useRef(0);
   const failed = useRef(false);
@@ -179,12 +175,6 @@ export default function LiquidMetalCanvas({
     },
     [onFailure],
   );
-
-  const handleFirstFrame = useCallback(() => {
-    // Deixa a entrada (1,8 s) terminar antes de poder congelar — bem abaixo dos 5 s do 2.2.2.
-    window.setTimeout(() => setDrawn(true), 2000);
-    onReady();
-  }, [onReady]);
 
   const handleCreated = useCallback(
     ({ gl }: RootState) => {
@@ -204,7 +194,7 @@ export default function LiquidMetalCanvas({
     <div ref={containerRef} className="absolute inset-0">
       <Canvas
         dpr={dpr}
-        frameloop={active && !(paused && drawn) ? "always" : "never"}
+        frameloop={active ? "always" : "never"}
         gl={{
           antialias: config.antialias,
           alpha: true,
@@ -234,7 +224,7 @@ export default function LiquidMetalCanvas({
             detail={config.detail}
             highQuality={config.highQuality}
             interactive={interactive}
-            onFirstFrame={handleFirstFrame}
+            onFirstFrame={onReady}
           />
         </PerformanceMonitor>
       </Canvas>
