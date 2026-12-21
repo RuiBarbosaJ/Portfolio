@@ -19,8 +19,10 @@
 
 name: rui-portfolio
 
+# Logs com rotação (10 MB × 3 por container). json-file é o padrão do Docker,
+# o mesmo do daemon.json da VPS, e o formato que a auditoria do kit reconhece.
 x-logging: &logging
-  driver: local
+  driver: json-file
   options:
     max-size: "10m"
     max-file: "3"
@@ -65,9 +67,12 @@ services:
       - /tmp:size=16m
     volumes:
       - next_cache:/app/.next/cache
+    # Tetos de CPU e memória: um pico no portfólio não pode tirar recurso dos
+    # outros projetos da VPS (em repouso ele usa ~40 MB).
     deploy:
       resources:
         limits:
+          cpus: "1.0"
           memory: 512M
     logging: *logging
 
