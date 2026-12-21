@@ -1,0 +1,4 @@
+Fontes usadas apenas na geração das imagens OG/ícones (next/og).
+Syne — Copyright 2019 The Syne Project Authors — SIL Open Font License 1.1
+Geist Mono — Copyright 2024 The Geist Project Authors — SIL Open Font License 1.1
+Arquivos estáticos .woff extraídos de @fontsource/syne e @fontsource/geist-mono (v5.3.1).
