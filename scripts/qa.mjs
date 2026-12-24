@@ -251,18 +251,13 @@ async function runViewport(browser, viewport) {
   const next = page.locator("#orcamento form button[type=submit]");
   await next.click();
   await chip("objetivo").click();
-  await next.click();
-  await chip("prazo", 1).click();
-  await chip("investimento", 1).click();
-  const choices = await page.evaluate(() =>
-    ["prazo", "investimento"].map((n) => Boolean(document.querySelector(`#orcamento input[name="${n}"]:checked`))),
-  );
-  check(scope, choices.every(Boolean), "chips de prazo/investimento respondem ao toque", `chips não marcaram: ${choices}`);
+  const goalChecked = await page.evaluate(() => Boolean(document.querySelector('#orcamento input[name="objetivo"]:checked')));
+  check(scope, goalChecked, "chip de objetivo responde ao toque", "chip de objetivo não marcou");
   await next.click();
   await page.waitForTimeout(700);
   // O "Próximo" desmonta no último passo: o foco precisa seguir para o 1º campo (WCAG 2.4.3).
-  const focusStep4 = await page.evaluate(() => document.activeElement?.id || document.activeElement?.tagName);
-  check(scope, focusStep4 === "briefing-nome", "foco vai para o Nome ao chegar no passo 4", `foco no passo 4: ${focusStep4}`);
+  const focusDataStep = await page.evaluate(() => document.activeElement?.id || document.activeElement?.tagName);
+  check(scope, focusDataStep === "briefing-nome", "foco vai para o Nome ao chegar no último passo (Seus dados)", `foco no último passo: ${focusDataStep}`);
   await page.fill("#briefing-nome", "Cliente Teste QA");
   await page.fill("#briefing-empresa", "@lojateste");
   await page.fill("#briefing-resumo", "Quero vender pelo celular com checkout no WhatsApp.");
@@ -270,14 +265,27 @@ async function runViewport(browser, viewport) {
   const href = await page.locator('[data-testid="briefing-whatsapp"]').getAttribute("href");
   const decoded = href?.startsWith(WA_PREFIX) ? decodeURIComponent(href.slice(WA_PREFIX.length)) : null;
   run.checks.whatsapp = { href: href?.slice(0, 120), decoded };
-  if (decoded && decoded.includes("Cliente Teste QA") && decoded.includes("Site / Landing page") && decoded.includes("@lojateste")) {
+  if (
+    decoded &&
+    decoded.includes("Cliente Teste QA") &&
+    decoded.includes("Site / Landing page") &&
+    decoded.includes("Objetivo: Novo site do zero") &&
+    decoded.includes("@lojateste")
+  ) {
     ok("link wa.me/5599991722391?text=… gerado com o briefing completo");
   } else {
     fail(scope, `link do WhatsApp inválido: ${href}`);
   }
-  run.screenshots.push(await shot(page, "07-configurador-passo4", scope));
-  const overflowStep4 = await horizontalOverflow(page);
-  check(scope, overflowStep4.overflow <= 1, "zero overflow no passo 4 do configurador", `overflow passo 4: ${overflowStep4.overflow}px → ${overflowStep4.offenders.join(", ")}`);
+  // O configurador não pergunta prazo nem investimento: a mensagem não pode trazer essas linhas.
+  check(
+    scope,
+    Boolean(decoded) && !/Prazo:|Investimento:/.test(decoded),
+    "mensagem do WhatsApp sem prazo/investimento",
+    `mensagem ainda cita prazo/investimento: ${decoded}`,
+  );
+  run.screenshots.push(await shot(page, "07-configurador-dados", scope));
+  const overflowDataStep = await horizontalOverflow(page);
+  check(scope, overflowDataStep.overflow <= 1, "zero overflow no último passo do configurador", `overflow no último passo: ${overflowDataStep.overflow}px → ${overflowDataStep.offenders.join(", ")}`);
 
   // 6) Envio por formulário sem e-mail configurado → fallback WhatsApp (nunca 500)
   await page.fill("#briefing-contato", "cliente@teste.com");
@@ -387,14 +395,15 @@ async function runNarrow(browser) {
   const clippedNarrow = await clippedLabels(page);
   check("narrow", clippedNarrow.length === 0, "nenhum rótulo cortado em 320px", `rótulos cortados: ${clippedNarrow.join(" | ")}`);
   await shot(page, "01-hero", "narrow");
+  // Avança até o último passo (o "Próximo" some nele), seja qual for a quantidade de passos.
   const next = page.locator("#orcamento form button[type=submit]");
-  for (let i = 0; i < 3; i += 1) {
+  for (let i = 0; i < 8 && (await next.count()) > 0; i += 1) {
     await next.click();
     await page.waitForTimeout(450);
   }
-  const step4 = await horizontalOverflow(page);
-  check("narrow", step4.overflow <= 1, "zero overflow em 320px no passo 4", `overflow 320px passo 4: ${step4.overflow}px → ${step4.offenders.join(", ")}`);
-  await shot(page, "07-configurador-passo4", "narrow");
+  const dataStep = await horizontalOverflow(page);
+  check("narrow", dataStep.overflow <= 1, "zero overflow em 320px no último passo do configurador", `overflow 320px no último passo: ${dataStep.overflow}px → ${dataStep.offenders.join(", ")}`);
+  await shot(page, "07-configurador-dados", "narrow");
   await context.close();
 }
 

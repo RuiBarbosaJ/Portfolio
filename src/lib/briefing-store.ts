@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { CONFIGURATOR_STEPS } from "@/lib/briefing";
-import type { BudgetId, DeadlineId, GoalId } from "@/data/briefing-options";
+import type { GoalId } from "@/data/briefing-options";
 import type { ServiceId } from "@/data/services";
 
 /**
@@ -18,8 +18,6 @@ export interface BriefingState {
   step: number;
   services: readonly ServiceId[];
   goal: GoalId | null;
-  deadline: DeadlineId | null;
-  budget: BudgetId | null;
   name: string;
   company: string;
   contact: string;
@@ -30,8 +28,6 @@ const initialState: BriefingState = {
   step: 0,
   services: [],
   goal: null,
-  deadline: null,
-  budget: null,
   name: "",
   company: "",
   contact: "",

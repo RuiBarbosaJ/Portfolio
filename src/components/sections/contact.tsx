@@ -12,7 +12,7 @@ export function Contact() {
           index="04"
           label="Orçamento"
           title="Vamos tirar seu projeto do papel."
-          intro="Monte seu briefing em quatro passos rápidos — leva menos de um minuto. Ele chega organizado e eu respondo pessoalmente com os próximos passos."
+          intro="Monte seu briefing em três passos rápidos — leva menos de um minuto. Ele chega organizado e eu respondo pessoalmente com os próximos passos."
         />
 
         <Reveal className="mt-14 md:mt-20">

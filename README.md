@@ -59,7 +59,7 @@ documentado em `src/lib/mailer.ts`.
 | `src/data/services.ts` | serviços (cards e opções do configurador) |
 | `src/data/projects.ts` | cases, textos, tags, filtros e capas |
 | `src/data/process.ts` | etapas do processo |
-| `src/data/briefing-options.ts` | prazos e faixas de investimento do configurador |
+| `src/data/briefing-options.ts` | opções de objetivo do configurador (passos: serviços → objetivo → seus dados) |
 
 O link do WhatsApp é sempre gerado por `src/lib/whatsapp.ts` no formato
 `https://wa.me/5599991722391?text=...`.
@@ -573,7 +573,7 @@ ficam em `qa-artifacts/`. Protocolo completo: `.claude/skills/cross-device-webgl
   instantâneas.
 - Cursor customizado só com mouse/trackpad. Em touch fica o comportamento nativo.
 - Alvos de toque ≥ 44×44 px, `lang="pt-BR"`, foco visível, menu e dialogs fecham com Esc.
-- axe sem violações de WCAG 2.2 AA (320 → 1440 px, menu, drawer e os 4 passos do
+- axe sem violações de WCAG 2.2 AA (320 → 1440 px, menu, drawer e os 3 passos do
   configurador); foco nunca se perde no configurador; resultado do envio anunciado para
   leitores de tela; texto ampliado (200%) e espaçamento de texto aumentado sem cortes;
   modo de alto contraste do sistema (`forced-colors`) com estados visíveis.
