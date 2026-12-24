@@ -140,7 +140,8 @@ function ProfilePhoto() {
           src={photo}
           alt={`Foto de ${siteConfig.name}`}
           fill
-          sizes="(min-width: 36rem) 10rem, 6.5rem"
+          // Já é um WebP de 20 KB: direto do /public, sem gastar a cota de otimização da Vercel (sem cota, 402).
+          unoptimized
           loading="eager"
           className="object-cover"
         />
