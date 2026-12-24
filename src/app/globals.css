@@ -1,7 +1,7 @@
 @import "tailwindcss";
 @import "lenis/dist/lenis.css";
 
-/* Hero em proporção "paisagem larga" (mesmo corte usado pela cena WebGL) */
+/* Proporção "paisagem larga" (scrim da 404, mesmo corte do orbe CSS); short = telas baixas */
 @custom-variant wide (@media (min-aspect-ratio: 23/20));
 @custom-variant short (@media (max-height: 56rem));
 
@@ -50,7 +50,7 @@
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
 
-  --animate-marquee: rb-marquee 38s linear infinite;
+  --animate-marquee: rb-marquee 75s linear infinite;
   --animate-pulse-dot: rb-pulse-dot 2.4s var(--ease-out-expo) infinite;
 }
 
@@ -66,6 +66,9 @@
   :root {
     --header-offset: 5.5rem;
     --hero-delay: 0.86s;
+    /* Margem lateral do conteúdo (container-x e header): 20px no celular, ~100px em notebooks
+       (1366–1440) e no máximo 104px; acima de 1440 o container para em 90rem e centraliza. */
+    --gutter: clamp(min(1.25rem, 6.25vw), 10vw - 2.5rem, 6.5rem);
     color-scheme: dark;
   }
 
@@ -97,6 +100,14 @@
     -moz-osx-font-smoothing: grayscale;
     overflow-x: hidden;
     overflow-x: clip;
+    /* Palavra que não cabe na linha quebra (fonte do aparelho ampliada): vazando, ela alargava a
+       página no celular e empurrava o menu para fora da tela. */
+    overflow-wrap: break-word;
+  }
+
+  /* O navegador dá ao fieldset min-width: min-content (mesmo motivo da regra acima). */
+  fieldset {
+    min-width: 0;
   }
 
   /* Recuo do header fixo para âncoras nativas, foco por Tab (WCAG 2.4.11) e Lenis — o Lenis
@@ -154,11 +165,11 @@
   width: 100%;
   max-width: 90rem;
   margin-inline: auto;
-  padding-inline: clamp(1.25rem, 4vw, 3rem);
+  padding-inline: var(--gutter);
 }
 
 @utility section-y {
-  padding-block: clamp(5rem, 11vw, 10rem);
+  padding-block: clamp(4rem, 8.5vw, 8.5rem);
 }
 
 @utility label-mono {
@@ -206,9 +217,43 @@
   background-size: 4rem 4rem;
 }
 
+/* Lista em texto corrido: "A · B · C". O ponto fica à esquerda de cada item; no começo da linha ele cai
+   fora da lista e é cortado (nenhum ponto solto quando a lista quebra). Lista de informação nunca
+   leva borda: com borda ela parece um grupo de botões. */
+@utility list-inline {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.25rem;
+  row-gap: 0.25rem;
+  overflow: hidden;
+  overflow: clip;
+  & > li {
+    position: relative;
+    min-width: 0;
+  }
+  & > li::before {
+    content: "·";
+    content: "·" / "";
+    position: absolute;
+    right: 100%;
+    width: 1.25rem;
+    text-align: center;
+    color: var(--color-subtle);
+  }
+}
+
 @utility touch-target {
   min-height: 2.75rem;
   min-width: 2.75rem;
+}
+
+/* Recuo que não cresce com a fonte ampliada do aparelho: como p-N, mas no máximo o que isso mede numa
+   tela de 320px com a fonte normal (1,25vw por passo). Cresce o texto, não o vão. */
+@utility p-fit-* {
+  padding: min(--spacing(--value(integer)), --value(integer) * 1.25vw);
+}
+@utility px-fit-* {
+  padding-inline: min(--spacing(--value(integer)), --value(integer) * 1.25vw);
 }
 
 /* ─── Components ───────────────────────────────────────────────── */
@@ -219,7 +264,9 @@
     left: 1rem;
     top: 1rem;
     z-index: 300;
-    padding: 0.75rem 1rem;
+    /* Quebra linha com a fonte ampliada: mais largo que a tela, alargava a página no celular. */
+    max-width: calc(100vw - 2rem);
+    padding: 0.875rem 1rem;
     background: var(--color-white);
     color: var(--color-black);
     font-family: var(--font-mono);
@@ -244,41 +291,37 @@
     background-size: 160px 160px;
   }
 
-  /* Botões: troca de rótulo vertical no hover (transform only) */
+  /* Botões: troca de rótulo vertical no hover (transform only). O botão nunca é espremido pelos
+     vizinhos (a linha é que desce: flex-wrap); só quando é mais largo que o próprio espaço, como na
+     fonte ampliada em tela estreita, o rótulo quebra em vez de sair cortado. */
   .btn {
     position: relative;
     display: inline-flex;
+    flex-shrink: 0;
+    max-width: 100%;
     min-height: 2.75rem;
     align-items: center;
     justify-content: center;
     gap: 0.625rem;
     overflow: hidden;
-    padding-inline: 1.375rem;
+    padding: 0.5rem min(1.375rem, 6.875vw);
     font-family: var(--font-mono);
     font-size: 0.75rem;
     font-weight: 500;
     letter-spacing: 0.14em;
+    text-align: center;
     text-transform: uppercase;
-    white-space: nowrap;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
     transition:
       background-color 0.35s var(--ease-out-expo),
       color 0.35s var(--ease-out-expo),
       border-color 0.35s var(--ease-out-expo);
   }
-  /* Permite quebrar o rótulo quando o container é estreito (≤ 360px). */
-  .btn-wrap {
-    white-space: normal;
-    text-align: center;
-    text-wrap: balance;
-    padding-block: 0.5rem;
-  }
-  /* Zoom de texto (200%) em tela estreita: palavra única quebra em vez de ser cortada. */
-  .btn-wrap .btn-label > span {
-    overflow-wrap: anywhere;
-  }
   .btn-lg {
     min-height: 3.25rem;
-    padding-inline: 1.75rem;
+    /* 20px em 320px e 28px a partir de 448px: "Enviar por formulário" cabe numa linha em 360px */
+    padding-inline: min(1.75rem, 6.25vw);
   }
   .btn-primary {
     background: var(--color-white);
@@ -323,15 +366,41 @@
     transform: translateY(110%);
   }
   .btn:hover .btn-label > span:first-child,
-  .btn:focus-visible .btn-label > span:first-child,
-  .deck-key:hover .btn-label > span:first-child,
-  .deck-key:focus-visible .btn-label > span:first-child {
+  .btn:focus-visible .btn-label > span:first-child {
     transform: translateY(-110%);
   }
   .btn:hover .btn-label > span + span,
-  .btn:focus-visible .btn-label > span + span,
-  .deck-key:hover .btn-label > span + span,
-  .deck-key:focus-visible .btn-label > span + span {
+  .btn:focus-visible .btn-label > span + span {
+    transform: none;
+  }
+
+  /* Menu do header: o item da seção em leitura (aria-current) acende e ganha a linha. */
+  .nav-link {
+    --nav-pad: clamp(0.25rem, 2vw, 0.75rem);
+    position: relative;
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    padding-inline: var(--nav-pad);
+    font-size: 0.875rem;
+    color: var(--color-muted);
+    transition: color 0.3s var(--ease-out-expo);
+  }
+  .nav-link::after {
+    content: "";
+    position: absolute;
+    inset: auto var(--nav-pad) 0.5rem;
+    height: 1px;
+    background: var(--color-white);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.45s var(--ease-out-expo);
+  }
+  .nav-link:hover,
+  .nav-link[aria-current] {
+    color: var(--color-fg);
+  }
+  .nav-link[aria-current]::after {
     transform: none;
   }
 
@@ -353,12 +422,14 @@
   .chip {
     position: relative;
     display: inline-flex;
+    max-width: 100%;
     min-height: 2.75rem;
     align-items: center;
     gap: 0.625rem;
     border: 1px solid var(--color-line);
     padding: 0.625rem 1rem;
     font-size: 0.9375rem;
+    overflow-wrap: anywhere;
     color: var(--color-muted);
     transition:
       border-color 0.3s var(--ease-out-expo),
@@ -378,6 +449,18 @@
     outline: 1px solid var(--color-white);
     outline-offset: 3px;
   }
+  /* Grupo de opções: no celular, linhas de largura inteira coladas (alinhadas, alvo maior, menos
+     rolagem); a partir de 40rem, chips lado a lado. */
+  .choices {
+    display: grid;
+  }
+  .choices > .chip + .chip {
+    margin-top: -1px;
+  }
+  .choices > .chip:hover,
+  .choices > .chip:has(input:checked) {
+    z-index: 1;
+  }
   .chip-box {
     display: grid;
     height: 0.875rem;
@@ -392,6 +475,16 @@
   .chip-box svg {
     opacity: 0;
   }
+  @media (min-width: 40rem) {
+    .choices {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .choices > .chip + .chip {
+      margin-top: 0;
+    }
+  }
   .chip:has(input:checked) .chip-box svg {
     opacity: 1;
   }
@@ -399,6 +492,8 @@
   .field {
     display: block;
     width: 100%;
+    /* folga para o contorno de foco (4px para fora) não encostar no rótulo */
+    margin-top: 0.375rem;
     min-height: 3rem;
     border: 0;
     /* subtle (5,3:1) e não line-strong (2,3:1): o limite do campo precisa de ≥ 3:1 (WCAG 1.4.11). */
@@ -677,301 +772,432 @@
 
 /* ─── Hero reveal (CSS puro: não depende de hidratação → LCP estável) ── */
 
-.hero-line {
-  display: inline-block;
-  overflow: hidden;
-  vertical-align: bottom;
-  padding: 0.08em 0.02em 0.14em;
-  margin: -0.08em -0.02em -0.14em;
-}
-.hero-word {
-  display: inline-block;
-  transform: translate3d(0, 115%, 0);
-  animation: rb-rise 1s var(--ease-out-expo) both;
-  animation-delay: calc(var(--hero-delay) + var(--i, 0) * 0.05s);
-}
 .hero-fade {
   opacity: 0;
   animation: rb-fade-up 0.9s var(--ease-out-expo) both;
   animation-delay: calc(var(--hero-delay) + var(--d, 0s));
 }
 
-/* Ecos em contorno da última linha: os "clones" de que o site foge. */
-.hero-echo {
-  position: absolute;
-  left: 0;
-  top: 0;
-  z-index: -1;
-  white-space: nowrap;
-  /* Contorno via filtro SVG (#rb-echo-N): parte da forma rasterizada, então não
-     revela os contornos internos sobrepostos da fonte variável (text-stroke revela).
-     Miolo preto → o clone da frente oculta o de trás. */
-  color: var(--color-white);
-  pointer-events: none;
-  user-select: none;
-  transform: translate3d(calc(var(--o) * -1em), 0, 0);
-  animation: rb-echo 1.2s var(--ease-out-expo) both;
-  animation-delay: calc(var(--hero-delay) + 0.7s + var(--e) * 0.07s);
-}
-/* Nota à esquerda dos clones (em = tamanho da headline: o wrapper não muda a fonte). */
-.hero-note {
-  position: absolute;
-  top: 0;
-  right: calc(100% + 0.62em);
-  bottom: 0;
-  display: none;
-  align-items: center;
-  gap: 0.75rem;
-  white-space: nowrap;
-}
-@media (min-width: 64rem) {
-  .hero-note {
-    display: flex;
+/* ─── Hero: cartão de perfil (LinkedIn) com o orbe no lugar do sol (pedido do Rui, dez/2026) ──
+   Exceções à direção P&B, restritas ao cartão: banner colorido (a paisagem da capa do Rui, com o
+   orbe de metal líquido na mesma paleta), foto em cores, cantos arredondados e botões em pílula.
+   O layout interno segue a largura do próprio cartão (container "profile"). Banner e corpo recebem
+   as mesmas variáveis (foto, recuos e nome mudam juntos). */
+
+/* Computador: o hero preenche a 1ª tela menos a faixa de ferramentas (3,75rem), que fecha a dobra.
+   Em pé (tablet) segue o fluxo normal: centralizar deixaria vazios enormes em volta do cartão. */
+@media (min-width: 64rem) and (orientation: landscape) {
+  .hero {
+    display: grid;
+    align-content: center;
+    min-height: calc(100vh - 3.75rem);
+    min-height: calc(100svh - 3.75rem);
   }
 }
-@keyframes rb-echo {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 0, 0);
-  }
+.profile-card {
+  container: profile / inline-size;
+  border: 1px solid var(--color-line);
+  border-radius: 0.75rem;
+  background: var(--color-surface);
+}
+.profile-banner,
+.profile-body {
+  /* Aqui e no --gutter, o teto em vw (20px e 16px em 320px) faz a fonte ampliada do aparelho
+     aumentar o texto, e não as margens. */
+  --pad: min(1rem, 5vw);
+  --photo: 6.5rem;
+  --overlap: 0.3;
+  --gap: 1.25rem;
+  /* Syne 800 sem tracking (medido): "Barbosa" ≈ 6,8 em → ÷ 7,2 usa ~94% da largura útil e o nome
+     quebra em "Rui / Barbosa". No cartão largo é a altura do banner que limita a letra: 1 linha. */
+  --name-size: min(calc((100cqi - 2 * var(--pad)) / 7.2), 8rem);
 }
 
-/* ─── Hero: painel de comando (teclas de instrumento) ─────────────
-   Hairlines = gap de 1px sobre fundo opaco (line sobre void): as linhas
-   mantêm o mesmo tom mesmo quando o metal passa por trás do painel. */
-.deck {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas:
-    "status"
-    "projects"
-    "whatsapp"
-    "primary";
-  gap: 1px;
-  padding: 1px;
-  background:
-    linear-gradient(var(--color-line), var(--color-line)),
-    var(--color-void);
-}
-@media (min-width: 22rem) {
-  .deck {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-areas:
-      "status status"
-      "projects whatsapp"
-      "primary primary";
-  }
-}
-@media (min-width: 40rem) {
-  .deck {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.6fr);
-    grid-template-areas:
-      "status status status"
-      "projects whatsapp primary";
-  }
-}
-@media (min-width: 64rem) {
-  .deck {
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr);
-    grid-template-areas: "status projects whatsapp primary";
-  }
-}
-
-.deck-status {
-  grid-area: status;
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.625rem 0.875rem;
-  background: var(--color-void);
-  font-size: 0.8125rem;
-  line-height: 1.35;
-  color: var(--color-muted);
-  text-wrap: balance;
-}
-@media (min-width: 64rem) {
-  .deck-status {
-    padding: 0.875rem 1.125rem;
-    font-size: 0.875rem;
-  }
-}
-.deck-led {
-  position: relative;
-  width: 0.375rem;
-  height: 0.375rem;
-  flex-shrink: 0;
-  border-radius: 999px;
-  background: var(--color-white);
-}
-.deck-led::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: inherit;
-  animation: var(--animate-pulse-dot);
-}
-
-.deck-key {
+/* O banner é "cover" com foco em --banner-x: 0,8 mantém o orbe à vista quando a paisagem é cortada
+   dos lados. O nome e o orbe usam o mesmo foco. */
+.profile-banner {
+  --banner-x: 0.8;
   position: relative;
   isolation: isolate;
-  display: flex;
-  min-width: 0;
-  min-height: 4.25rem;
-  flex-direction: column-reverse;
-  justify-content: space-between;
-  gap: 0.875rem;
+  display: grid;
+  aspect-ratio: 4 / 3;
+  border-radius: calc(0.75rem - 1px) calc(0.75rem - 1px) 0 0;
+  background: #f1eae0 var(--banner-img, none) calc(var(--banner-x) * 100%) 50% / cover no-repeat;
+}
+
+/* Orbe no lugar do sol (banner-orb.tsx). O banner já traz o orbe parado; com WebGL, a cena entra por
+   cima, entre dois trechos do próprio banner: céu e aro atrás, duna (com a sombra dela) na frente. */
+.banner-scene {
+  container-type: size;
+  position: absolute;
+  inset: 0;
   overflow: hidden;
-  padding: 0.75rem 0.875rem 0.875rem;
-  background: var(--color-void);
-  color: var(--color-fg);
-  transition: background-color 0.35s var(--ease-out-expo);
+  border-radius: inherit;
+  pointer-events: none;
 }
-@media (min-width: 64rem) {
-  .deck-key {
-    min-height: 5rem;
-    padding: 0.875rem 1.125rem 1rem;
-  }
+/* Trecho do orbe em unidades do banner.svg (1608 × 402): x 1125, y 31,5, 230 × 160, os mesmos números
+   de STAGE em scripts/banner/rasterize-banner.mjs. --u = 1 unidade, com a mesma conta do "cover". */
+.banner-orb {
+  --u: calc(max(100cqw, 400cqh) / 1608);
+  position: absolute;
+  left: calc((100cqw - 1608 * var(--u)) * var(--banner-x) + 1125 * var(--u));
+  top: calc((100cqh - 402 * var(--u)) / 2 + 31.5 * var(--u));
+  width: calc(230 * var(--u));
+  height: calc(160 * var(--u));
+  overflow: hidden;
 }
-.deck-key:hover {
-  background: var(--color-surface-2);
+.banner-orb-live {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.7s var(--ease-out-expo);
 }
-.deck-key:focus-visible {
-  outline: 1px solid var(--color-white);
-  outline-offset: -5px;
+.banner-orb[data-render="webgl"] .banner-orb-live {
+  opacity: 1;
 }
-.deck-key-label {
+/* A cena é quadrada, centrada no sol; o que passa do trecho já está atrás da duna. */
+.banner-orb-stage {
+  position: absolute;
+  inset: 0 0 auto;
+  aspect-ratio: 1;
+}
+
+/* Nome: o h1 ocupa o banner inteiro (mesma caixa → o banner recortado nas letras fica alinhado
+   com o fundo) e cresce junto se o texto quebrar (espaçamento do 1.4.12). Fica na base do
+   banner, logo acima da foto. O vidro é o filtro #glass-* de hero.tsx. */
+.glass-name {
+  position: relative;
+  grid-area: 1 / 1;
   display: flex;
   align-items: flex-end;
-  justify-content: space-between;
-  gap: 0.75rem;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-weight: 500;
-  line-height: 1.2;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  transition: translate 0.2s var(--ease-out-expo);
-}
-.deck-key:active .deck-key-label {
-  translate: 0 1px;
-}
-/* Último recurso com texto ampliado: quebra a palavra em vez de esconder parte dela. */
-.deck-key-label .btn-label > span {
+  margin: 0;
+  padding: 1rem var(--pad) calc(var(--photo) * var(--overlap) + 0.75rem);
+  font-family: var(--font-display);
+  font-size: var(--name-size);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: 0;
+  color: var(--color-white);
   overflow-wrap: anywhere;
 }
-.deck-glyph {
-  flex-shrink: 0;
-  transition: translate 0.5s var(--ease-out-expo);
+@supports (-webkit-background-clip: text) or (background-clip: text) {
+  .glass-name {
+    /* O azul-marinho por baixo mantém o nome legível enquanto o banner carrega (ou se falhar). */
+    background: var(--banner-img, none) calc(var(--banner-x) * 100%) 50% / cover no-repeat #13234c;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: url(#glass-sm);
+  }
+  /* Escala do filtro pelo corpo da letra: < 51px sm · 51–82px md · ≥ 82px lg. */
+  @container profile (min-width: 25rem) {
+    .glass-name {
+      filter: url(#glass-md);
+    }
+  }
+  @container profile (min-width: 40rem) {
+    .glass-name {
+      filter: url(#glass-lg);
+    }
+  }
 }
-.deck-key:hover .deck-glyph,
-.deck-key:focus-visible .deck-glyph {
-  translate: var(--gx, 0) var(--gy, 0);
+
+/* Corpo do cartão. Muito estreito (ou fonte ampliada): tudo empilhado. */
+.profile-body {
+  display: grid;
+  grid-template: "photo" "info" "actions" "bio" / minmax(0, 1fr);
+  padding: 0 var(--pad) var(--pad);
 }
-.deck-caption {
-  font-family: var(--font-mono);
-  font-size: 0.625rem;
-  line-height: 1.3;
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-  color: var(--color-subtle);
-  transition: color 0.35s var(--ease-out-expo);
+.profile-photo {
+  grid-area: photo;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: var(--photo);
+  aspect-ratio: 1;
+  margin-top: calc(var(--photo) * var(--overlap) * -1);
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 4px solid var(--color-surface);
+  border-radius: 999px;
+  background: var(--color-surface-2);
+  color: var(--color-fg);
 }
-.deck-key:hover .deck-caption {
+.profile-info {
+  grid-area: info;
+  min-width: 0;
+  padding-top: 1rem;
+}
+.profile-actions {
+  grid-area: actions;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem;
+  margin-top: 0.75rem;
+}
+/* Local + "Informações de contato": empilhados no cartão estreito (o "·" ficaria pendurado na
+   quebra), na mesma linha a partir de 40rem. O link tem 44px de altura (alvo de toque). */
+.profile-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  font-size: 0.875rem;
+}
+.profile-meta-dot {
+  display: none;
+}
+.profile-bio {
+  grid-area: bio;
+  margin-top: 1rem;
+  border-top: 1px solid var(--color-line);
+  padding-top: 1rem;
+  line-height: 1.65;
   color: var(--color-muted);
 }
 
-/* Tecla principal = o disparador do visor, com a mira travada por dentro. */
-.deck-key-primary {
-  padding-inline: 1.125rem;
+/* Celular (≥ ~350px): cargo e contato ao lado da foto, no espaço que sobrava embaixo do banner; as
+   ações usam a largura toda. Assim a bio começa ainda na 1ª tela. */
+@container profile (min-width: 19.5rem) {
+  .profile-body {
+    grid-template: "photo info" "actions actions" "bio bio" / var(--photo) minmax(0, 1fr);
+    column-gap: 0.875rem;
+  }
+  .profile-info {
+    padding-top: 0.625rem;
+  }
+}
+
+/* Cartão a partir de 32rem: banner 2,4:1 e cargo/ações à direita da foto. */
+@container profile (min-width: 32rem) {
+  .profile-banner,
+  .profile-body {
+    --pad: 1.5rem;
+    --photo: 8rem;
+    --gap: 1.5rem;
+  }
+  .profile-banner {
+    aspect-ratio: 2.4 / 1;
+  }
+  .profile-body {
+    grid-template:
+      "photo info" auto
+      "photo actions" 1fr
+      "bio bio" auto / var(--photo) minmax(0, 1fr);
+    column-gap: var(--gap);
+  }
+  .profile-info {
+    padding-top: 1.25rem;
+  }
+  .profile-meta {
+    font-size: 0.9375rem;
+  }
+  .profile-actions {
+    align-content: flex-start;
+    gap: 0.75rem;
+  }
+  .profile-bio {
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    font-size: 1.0625rem;
+    line-height: 1.7;
+  }
+}
+@container profile (min-width: 40rem) {
+  .profile-meta {
+    flex-flow: row wrap;
+    align-items: center;
+  }
+  .profile-meta-dot {
+    display: inline;
+  }
+}
+/* A partir de 42rem o banner para em 17,5rem de altura até chegar a 4:1 (a proporção da capa do
+   LinkedIn, nos notebooks) e só então volta a crescer. O nome cabe em 2 linhas nessa altura. */
+@container profile (min-width: 42rem) {
+  .profile-banner,
+  .profile-body {
+    --pad: 2rem;
+    --photo: 10rem;
+    --gap: 2rem;
+    --banner-h: max(17.5rem, 25cqi);
+    --name-size: min(calc((100cqi - 2 * var(--pad)) / 7.2), calc((var(--banner-h) - 5.75rem) / 2.04));
+  }
+  .profile-banner {
+    aspect-ratio: auto;
+    min-height: var(--banner-h);
+  }
+}
+/* Notebook para cima: a bio vai para uma coluna própria, à direita. */
+@container profile (min-width: 68rem) {
+  .profile-body {
+    grid-template:
+      "photo info bio" auto
+      "photo actions bio" 1fr / var(--photo) minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+  .profile-bio {
+    margin-top: 1.5rem;
+    border-top: 0;
+    border-left: 1px solid var(--color-line);
+    padding: 0 0 0 var(--gap);
+  }
+}
+
+/* Telas baixas: celular deitado e notebook com pouca altura livre (768px com a barra de favoritos, ou
+   Full HD com o zoom de 125–150% do Windows). O banner cede altura (de 4:1 até 5:1, sem cortar o orbe) e
+   o nome vai numa linha (÷ 9,9), para os botões e a bio caberem na 1ª tela. A foto sobe menos no banner:
+   o nome desce e não encosta no orbe.
+   Só deitado: com a fonte do navegador ampliada, um celular em pé também tem menos de 40rem. */
+@media (max-height: 40rem) and (orientation: landscape) {
+  .hero {
+    padding-block: 5.25rem 2rem;
+  }
+  .profile-banner,
+  .profile-body {
+    --overlap: 0.1;
+    --name-size: min(calc((100cqi - 2 * var(--pad)) / 9.9), 6rem);
+  }
+  .profile-banner {
+    aspect-ratio: auto;
+    /* Mínimo, nunca altura fixa: o banner cresce com o nome (espaçamento de texto ampliado). */
+    min-height: clamp(20cqi, 42svh, 25cqi);
+  }
+  .profile-body {
+    padding-bottom: 1.5rem;
+  }
+  .profile-info {
+    padding-top: 1rem;
+  }
+  .profile-bio {
+    margin-top: 1rem;
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  @container profile (max-width: 67.99rem) {
+    .profile-bio {
+      padding-top: 1rem;
+    }
+  }
+  @supports (-webkit-background-clip: text) or (background-clip: text) {
+    .glass-name {
+      filter: url(#glass-sm);
+    }
+    @container profile (min-width: 44rem) {
+      .glass-name {
+        filter: url(#glass-md);
+      }
+    }
+    @container profile (min-width: 55rem) {
+      .glass-name {
+        filter: url(#glass-lg);
+      }
+    }
+  }
+}
+
+/* Letra muito ampliada ou zoom alto (Safari do iPhone, computador em 400%): os 3 itens do menu não cabem
+   numa linha (abaixo de 15,4rem), ou a barra fixa passaria de um quarto da altura da tela. Aqui ela rola
+   com a página e não cobre nada; 0,75rem é o mesmo respiro até o cartão de quando ela é fixa. */
+@media (width < 16rem), (height < 17rem) {
+  :root {
+    --header-offset: 1rem;
+  }
+  .site-header {
+    position: relative;
+  }
+  .hero {
+    padding-top: 0.75rem;
+  }
+}
+
+/* Mais contraste ou menos transparência (preferências do sistema): o vidro vira texto branco
+   sólido e o próprio h1, que cobre o banner, escurece a paisagem e o orbe por trás dele. */
+@media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
+  .glass-name {
+    border-radius: inherit;
+    background: rgb(0 0 0 / 0.5);
+    -webkit-text-fill-color: currentColor;
+    filter: none;
+    text-shadow: 0 0.03em 0.25em rgb(0 0 0 / 0.6);
+  }
+}
+
+/* Botões do cartão (pílulas, como no LinkedIn). */
+.pill {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.625rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 0.5rem min(1.25rem, 6.25vw);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.25;
+  transition:
+    color 0.35s var(--ease-out-expo),
+    border-color 0.35s var(--ease-out-expo),
+    background-color 0.35s var(--ease-out-expo);
+}
+.pill-solid {
   background: var(--color-white);
   color: var(--color-black);
 }
-@media (min-width: 64rem) {
-  .deck-key-primary {
-    padding-inline: 1.375rem;
-  }
-}
-.deck-key-primary:hover {
+.pill-solid:hover {
   background: var(--color-metal-200);
 }
-.deck-key-primary .deck-caption,
-.deck-key-primary:hover .deck-caption {
-  color: rgb(0 0 0 / 0.62);
+.pill-outline {
+  border-color: var(--color-line-strong);
+  color: var(--color-fg);
 }
-.deck-key-primary:focus-visible {
-  outline-color: var(--color-black);
+.pill-outline:hover {
+  border-color: var(--color-white);
+  background: rgb(255 255 255 / 0.06);
 }
-.deck-lock {
-  position: absolute;
-  inset: 0.375rem;
-  pointer-events: none;
+.pill:focus-visible {
+  outline: 1px solid var(--color-white);
+  outline-offset: 3px;
 }
-.deck-lock > span {
-  position: absolute;
-  width: 0.6875rem;
-  height: 0.6875rem;
-  border: 0 solid currentColor;
-  animation:
-    rb-lock-on 1s var(--ease-out-expo) both,
-    rb-lock-breathe 2.8s var(--ease-in-out-quart) infinite;
-  animation-delay:
-    calc(var(--hero-delay) + 0.95s),
-    calc(var(--hero-delay) + 2.2s);
-  transition: translate 0.45s var(--ease-out-expo);
+
+/* Links no meio da bio: texto claro + sublinhado fino que acende no hover. */
+.bio-link {
+  font-weight: 500;
+  color: var(--color-fg);
+  text-decoration-line: underline;
+  text-decoration-color: var(--color-line-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  transition: text-decoration-color 0.3s var(--ease-out-expo);
 }
-.deck-lock > [data-c="tl"] {
-  --x: 1;
-  --y: 1;
-  top: 0;
-  left: 0;
-  border-top-width: 1px;
-  border-left-width: 1px;
+.bio-link:hover {
+  text-decoration-color: var(--color-white);
 }
-.deck-lock > [data-c="tr"] {
-  --x: -1;
-  --y: 1;
-  top: 0;
-  right: 0;
-  border-top-width: 1px;
-  border-right-width: 1px;
+
+/* ─── Hero: ícones das redes (círculos a pedido do Rui) ──────────── */
+.social-key {
+  display: inline-flex;
+  width: 2.75rem;
+  height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: var(--color-surface-2);
+  color: var(--color-metal-200);
+  transition:
+    color 0.35s var(--ease-out-expo),
+    border-color 0.35s var(--ease-out-expo),
+    background-color 0.35s var(--ease-out-expo);
 }
-.deck-lock > [data-c="bl"] {
-  --x: 1;
-  --y: -1;
-  bottom: 0;
-  left: 0;
-  border-bottom-width: 1px;
-  border-left-width: 1px;
+.social-key:hover {
+  border-color: var(--color-line-strong);
+  background: var(--color-metal-800);
+  color: var(--color-fg);
 }
-.deck-lock > [data-c="br"] {
-  --x: -1;
-  --y: -1;
-  right: 0;
-  bottom: 0;
-  border-right-width: 1px;
-  border-bottom-width: 1px;
-}
-/* Hover/foco: a mira interna aperta enquanto o cursor trava por fora (mira dupla). */
-.deck-key-primary:hover .deck-lock > span,
-.deck-key-primary:focus-visible .deck-lock > span {
-  translate: calc(var(--x) * 3px) calc(var(--y) * 3px);
-  animation-play-state: running, paused;
-}
-/* Celulares estreitos (360–400px): menos respiro horizontal, mesmo ritmo. */
-@media (max-width: 24.99rem) {
-  /* A tecla principal mantém o respiro: a mira fica por dentro dela. */
-  .deck-key:not(.deck-key-primary) {
-    padding-inline: 0.75rem;
-  }
-  .deck-key-label {
-    gap: 0.5rem;
-    letter-spacing: 0.12em;
-  }
-  .deck-caption {
-    letter-spacing: 0.1em;
-  }
+.social-key:focus-visible {
+  outline: 1px solid var(--color-white);
+  outline-offset: 3px;
 }
 
 /* Alto contraste do sistema (forced-colors): fundos somem → bordas explícitas. */
@@ -979,17 +1205,29 @@
   .btn {
     border: 1px solid currentColor;
   }
-  .deck {
-    gap: 0;
-    padding: 0;
+  .social-key {
+    border-color: CanvasText;
   }
-  .deck-status,
-  .deck-key {
-    border: 1px solid CanvasText;
+  /* Cartão de perfil: sem banner, orbe nem vidro; nome e aros em cor do sistema. */
+  .profile-banner {
+    background-image: none;
   }
-  .deck-lock,
-  .hero-echo {
+  .banner-scene {
     display: none;
+  }
+  .glass-name {
+    background: none;
+    -webkit-text-fill-color: CanvasText;
+    color: CanvasText;
+    filter: none;
+  }
+  .profile-photo,
+  .pill {
+    border-color: CanvasText;
+  }
+  .nav-link::after {
+    forced-color-adjust: none;
+    background: Highlight;
   }
   /* Estado "ligado" (filtros de projetos) não pode depender só de cor de fundo. */
   button[aria-pressed="true"] {
@@ -1006,23 +1244,6 @@
   }
 }
 
-@keyframes rb-lock-on {
-  from {
-    opacity: 0;
-    transform: translate3d(calc(var(--x) * -0.875rem), calc(var(--y) * -0.875rem), 0);
-  }
-}
-@keyframes rb-lock-breathe {
-  50% {
-    transform: translate3d(calc(var(--x) * 2px), calc(var(--y) * 2px), 0);
-  }
-}
-
-@keyframes rb-rise {
-  to {
-    transform: none;
-  }
-}
 @keyframes rb-fade-up {
   from {
     opacity: 0;
@@ -1034,9 +1255,9 @@
   }
 }
 
-/* ─── Fallback metálico (Tier Low / sem WebGL / reduced motion) ── */
+/* ─── Orbe da 404 ───────────────────────────────────────────────── */
 
-/* Fallback monocromático: esfera cromada refletindo um estúdio (só gradientes).
+/* Esfera cromada em P&B refletindo um estúdio (só gradientes, sem WebGL).
    Única animação: reflexo orbitando via transform (compositor, zero repaint). */
 .metal-orb {
   position: absolute;
@@ -1067,11 +1288,8 @@
     radial-gradient(circle closest-side, transparent 93%, rgb(255 255 255 / 0.26) 98%, transparent 100%),
     radial-gradient(circle closest-side, transparent 60%, rgb(0 0 0 / 0.5) 86%, rgb(0 0 0 / 0.92) 100%);
 }
-.metal-orb[data-static="true"]::before {
-  animation: none;
-}
 
-/* Posição/escala espelham computeLayout() da cena WebGL (liquid-metal-canvas.tsx) */
+/* Orbe da 404: posição pela tela inteira */
 .hero-orb {
   left: 50%;
   top: 24%;
@@ -1165,6 +1383,7 @@
 }
 .roll > span {
   display: inline-block;
+  min-width: 0; /* fonte ampliada: a palavra quebra em vez de ser cortada */
   transition: transform 0.7s var(--ease-out-expo);
 }
 .roll > span + span {
@@ -1181,34 +1400,95 @@
   transform: none;
 }
 
-/* ─── Processo: estados ativados pelo ScrollTrigger ────────────── */
-
-.process-step .process-title,
-.process-step .process-copy {
-  transition: color 0.5s var(--ease-out-expo);
+/* ─── Trajetória: passagens em árvore (└─) ───────────────────────
+   O tronco sai do centro do selo (2.5rem) e cada item ganha um galho até o nó. */
+.journey-group {
+  padding-block: 1.75rem;
+  border-bottom: 1px solid var(--color-line);
 }
-.process-step .process-title {
-  color: var(--color-subtle);
+/* Formação é bem mais curta que Experiência: no computador ela acompanha a leitura, em vez de deixar
+   meia tela vazia. Só se a coluna couber inteira na tela (senão o fim dela ficaria escondido). */
+@media (min-width: 64rem) and (min-height: 46rem) {
+  .journey-follow {
+    position: sticky;
+    top: 7rem;
+  }
 }
-.process-step .process-copy {
-  color: var(--color-subtle);
-}
-.process-step .process-node {
-  transition:
-    background-color 0.5s var(--ease-out-expo),
-    border-color 0.5s var(--ease-out-expo),
-    transform 0.5s var(--ease-out-expo);
-}
-.process-step.is-active .process-title {
+.journey-mark {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-line-strong);
+  background: var(--color-surface-2);
   color: var(--color-fg);
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 700;
 }
-.process-step.is-active .process-copy {
+.journey-items {
+  --branch-y: 1.9rem; /* padding-top do item + meia linha do título */
+  position: relative;
+  margin-left: 1.25rem;
+}
+/* Emenda entre o selo e o 1º galho (o nome pode ser mais alto que o selo). */
+.journey-items::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  height: 1rem;
+  border-left: 1px solid var(--color-line-strong);
+}
+.journey-item {
+  position: relative;
+  padding: 1.15rem 0 0 3.25rem;
+}
+.journey-item::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border-left: 1px solid var(--color-line-strong);
+}
+.journey-item:last-child::before {
+  bottom: auto;
+  height: var(--branch-y);
+}
+.journey-item::after {
+  content: "";
+  position: absolute;
+  top: var(--branch-y);
+  left: 0;
+  width: 0.75rem;
+  border-top: 1px solid var(--color-line-strong);
+}
+.journey-node {
+  position: absolute;
+  top: calc(var(--branch-y) - 0.875rem);
+  left: 0.75rem;
+  display: inline-flex;
+  width: 1.75rem;
+  height: 1.75rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface-2);
   color: var(--color-muted);
 }
-.process-step.is-active .process-node {
-  background: var(--color-white);
-  border-color: var(--color-white);
-  transform: scale(1.15);
+.journey-tag {
+  max-width: 100%;
+  border: 1px solid var(--color-line);
+  padding: 0.3125rem 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1.2;
+  color: var(--color-muted);
 }
 
 /* ─── Case drawer (dialog nativo) ──────────────────────────────── */

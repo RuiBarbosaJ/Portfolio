@@ -39,7 +39,7 @@ export interface Project {
   stack: readonly string[];
   /** Serviços pré-selecionados no configurador ao clicar "Quero um projeto assim". */
   relatedServices: readonly ServiceId[];
-  /** URL pública do projeto. `null` → exibe "Solicitar demonstração" (WhatsApp). */
+  /** URL pública do projeto. `null` → exibe "Pedir demonstração" (WhatsApp). */
   link: string | null;
   /** Caminho em /public (ex.: "/projects/lk-stored.webp") ou null para capa procedural. */
   coverImage: string | null;

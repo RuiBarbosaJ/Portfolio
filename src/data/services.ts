@@ -7,6 +7,7 @@ import {
   ShoppingBag,
   type LucideIcon,
 } from "lucide-react";
+import type { GoalId } from "@/data/briefing-options";
 
 export type ServiceId =
   | "sites"
@@ -35,6 +36,11 @@ export interface Service {
   size: ServiceSize;
   /** Mensagem pré-preenchida do botão de WhatsApp deste serviço. */
   whatsappMessage: string;
+  /**
+   * Objetivo que este serviço já responde: o passo 2 do configurador vem marcado. Sem valor quando a
+   * pergunta continua valendo (um site pode ser novo ou redesign).
+   */
+  goal?: GoalId;
 }
 
 export const services: readonly Service[] = [
@@ -66,6 +72,7 @@ export const services: readonly Service[] = [
     size: "wide",
     whatsappMessage:
       "Olá, Rui! Vim pelo seu site e quero uma *loja online sob medida*. Podemos conversar?",
+    goal: "loja-online",
   },
   {
     id: "systems",
@@ -78,6 +85,7 @@ export const services: readonly Service[] = [
     size: "regular",
     whatsappMessage:
       "Olá, Rui! Vim pelo seu site e preciso de um *sistema web / SaaS sob medida*. Podemos conversar?",
+    goal: "sistema-saas",
   },
   {
     id: "uiux",
@@ -102,6 +110,7 @@ export const services: readonly Service[] = [
     size: "regular",
     whatsappMessage:
       "Olá, Rui! Vim pelo seu site e quero trabalhar a *identidade visual* da minha marca. Podemos conversar?",
+    goal: "design-ia",
   },
   {
     id: "automation",
@@ -114,6 +123,7 @@ export const services: readonly Service[] = [
     size: "regular",
     whatsappMessage:
       "Olá, Rui! Vim pelo seu site e quero *automatizar processos com IA*. Podemos conversar?",
+    goal: "design-ia",
   },
 ];
 

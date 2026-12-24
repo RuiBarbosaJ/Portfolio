@@ -5,12 +5,12 @@ import { useSyncExternalStore } from "react";
 /**
  * Degradação em 3 níveis (ver CLAUDE.md → Orçamento de performance):
  *
- *  high   → desktop (ponteiro fino, ≥1024px, ≥6 threads, ≥4GB quando informado)
- *           WebGL completo, DPR [1, 1.75], cursor magnético, Lenis.
- *  medium → mobile moderno / laptops simples
- *           geometria reduzida, DPR [1, 1.25], foco em 60 FPS.
- *  low    → sem WebGL, reduced motion, save-data, ≤2 threads ou ≤2GB
- *           fallback CSS metálico, zero WebGL.
+ *  high   → desktop (ponteiro fino, ≥1024px, ≥6 threads, ≥4GB quando informado).
+ *  medium → mobile moderno / laptops simples.
+ *           Nos dois: orbe do banner em WebGL (é pequeno, a cena é a mesma) e, com ponteiro fino,
+ *           Lenis.
+ *  low    → sem WebGL, reduced motion, save-data, ≤2 threads ou ≤2GB:
+ *           zero WebGL (fica o orbe parado do banner) e sem Lenis.
  *
  * Override para QA/debug: `?tier=high|medium|low` na URL.
  *

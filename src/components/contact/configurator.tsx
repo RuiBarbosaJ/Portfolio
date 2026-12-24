@@ -14,12 +14,13 @@ import {
   formatBriefing,
   isValidName,
   normalizeBriefing,
+  suggestedGoal,
   type Briefing,
 } from "@/lib/briefing";
 import { NewTabHint } from "@/components/ui/new-tab-hint";
 import { CONFIGURATOR_STEPS, briefingStore, useBriefing, type BriefingState } from "@/lib/briefing-store";
 import { cn } from "@/lib/cn";
-import { scrollToTarget } from "@/lib/scroll";
+import { headerOffset, scrollToTarget } from "@/lib/scroll";
 import { whatsappUrl } from "@/lib/whatsapp";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -29,10 +30,13 @@ const STEP_LABELS = CONFIGURATOR_STEP_LABELS;
 type Status = "idle" | "submitting" | "sent" | "fallback" | "error" | "rate-limited";
 type FieldErrors = Partial<Record<"name" | "company" | "contact" | "summary", string>>;
 
+/** O que a pessoa marcou ou, antes disso, o que os serviços escolhidos já respondem. */
+const goalOf = (state: BriefingState) => state.goal ?? suggestedGoal(state.services);
+
 function toPayload(state: BriefingState): Briefing {
   return {
     services: [...state.services],
-    goal: state.goal,
+    goal: goalOf(state),
     name: state.name,
     company: state.company,
     contact: state.contact,
@@ -76,8 +80,8 @@ function ChoiceChip({
 function StepHeading({ title, hint }: { title: string; hint: string }) {
   return (
     <>
-      <legend className="text-display text-[clamp(1.6rem,1.2rem+1.4vw,2.4rem)]">{title}</legend>
-      <p className="mt-3 text-muted">{hint}</p>
+      <legend className="text-display text-[clamp(1.5rem,1.15rem+1.4vw,2.4rem)]">{title}</legend>
+      <p className="mt-2 text-muted md:mt-3">{hint}</p>
     </>
   );
 }
@@ -154,9 +158,9 @@ export function Configurator() {
   const goTo = (next: number) => {
     briefingStore.setStep(next);
     setStatus((current) => (current === "sent" ? current : "idle"));
-    // No mobile o botão "Próximo" fica longe do topo: traz o novo passo para a vista.
+    // No mobile o botão "Próximo" fica longe do topo: traz o novo passo para a vista, abaixo do header.
     const root = rootRef.current;
-    if (root && root.getBoundingClientRect().top < 0) scrollToTarget(root);
+    if (root && root.getBoundingClientRect().top < headerOffset() - 1) scrollToTarget(root);
   };
 
   const ensureName = (): boolean => {
@@ -218,17 +222,18 @@ export function Configurator() {
     selectedServices.length > 0
       ? `${selectedServices.length} ${selectedServices.length === 1 ? "serviço" : "serviços"}`
       : null,
-    labelOf(goalOptions, state.goal),
+    labelOf(goalOptions, goalOf(state)),
   ].filter(Boolean);
 
   const isLast = step === CONFIGURATOR_STEPS - 1;
   const showWhatsAppFallback = status === "fallback" || status === "error" || status === "rate-limited";
 
   return (
-    <div ref={rootRef} className="flex h-full flex-col p-6 sm:p-10">
-      <div className="flex items-center justify-between gap-4">
-        <h3 id="configurador-titulo" tabIndex={-1} className="label-mono text-fg focus:outline-none">
-          Configurador de orçamento
+    <div ref={rootRef} className="flex h-full flex-col p-fit-6 sm:p-10">
+      {/* Com a fonte ampliada, o "Passo" desce de linha em vez de alargar a página */}
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <h3 id="configurador-titulo" tabIndex={-1} className="label-mono flex-[1_1_min-content] text-fg focus:outline-none">
+          Seu orçamento
         </h3>
         <p className="label-mono shrink-0 whitespace-nowrap text-subtle" aria-live="polite">
           Passo {String(step + 1).padStart(2, "0")} / {String(CONFIGURATOR_STEPS).padStart(2, "0")}
@@ -236,15 +241,16 @@ export function Configurator() {
         </p>
       </div>
 
-      {/* Uma coluna por passo, qualquer que seja a quantidade (grid-flow-col + auto-cols-fr). */}
-      <ol className="mt-6 grid auto-cols-fr grid-flow-col gap-2" aria-label="Etapas do configurador">
+      {/* Uma coluna por passo, qualquer que seja a quantidade. Barra no topo do alvo de 44px: todas ficam
+          alinhadas mesmo se um rótulo quebrar em 2 linhas. */}
+      <ol className="mt-4 grid auto-cols-fr grid-flow-col gap-2 md:mt-6" aria-label="Etapas do pedido">
         {STEP_LABELS.map((label, index) => (
           <li key={label}>
             <button
               type="button"
               onClick={() => goTo(index)}
               aria-current={index === step ? "step" : undefined}
-              className="group flex min-h-11 w-full flex-col justify-end gap-2 text-left"
+              className="group flex min-h-11 w-full flex-col gap-2 text-left"
             >
               <span
                 data-on={index <= step ? "" : undefined}
@@ -268,7 +274,7 @@ export function Configurator() {
       </ol>
 
       <form
-        className="mt-10 flex flex-1 flex-col"
+        className="flex flex-1 flex-col md:mt-6"
         noValidate
         onSubmit={(event) => {
           event.preventDefault();
@@ -278,7 +284,7 @@ export function Configurator() {
           goTo(step + 1);
         }}
       >
-        <div className="min-h-[19rem]">
+        <div className="sm:min-h-[19rem]">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={step}
@@ -290,8 +296,8 @@ export function Configurator() {
             >
               {step === 0 && (
                 <fieldset>
-                  <StepHeading title="Quais serviços você precisa?" hint="Selecione quantos quiser. Dá para ajustar depois." />
-                  <div className="mt-8 flex flex-wrap gap-2">
+                  <StepHeading title="Do que você precisa?" hint="Marque quantos quiser." />
+                  <div className="choices mt-5 md:mt-8">
                     {services.map((service) => (
                       <ChoiceChip
                         key={service.id}
@@ -309,14 +315,14 @@ export function Configurator() {
 
               {step === 1 && (
                 <fieldset>
-                  <StepHeading title="Qual é o objetivo principal?" hint="Isso define o ponto de partida do projeto." />
-                  <div className="mt-8 flex flex-wrap gap-2">
+                  <StepHeading title="Qual é o objetivo?" hint="Isso define o ponto de partida." />
+                  <div className="choices mt-5 md:mt-8">
                     {goalOptions.map((option) => (
                       <ChoiceChip
                         key={option.id}
                         type="radio"
                         name="objetivo"
-                        checked={state.goal === option.id}
+                        checked={goalOf(state) === option.id}
                         onChange={() => briefingStore.set({ goal: option.id })}
                       >
                         {option.label}
@@ -329,7 +335,7 @@ export function Configurator() {
               {isLast && (
                 <fieldset>
                   <StepHeading title="Para quem é o projeto?" hint="Só o nome é obrigatório para enviar pelo WhatsApp." />
-                  <div className="mt-8 grid gap-7 sm:grid-cols-2">
+                  <div className="mt-6 grid gap-6 sm:grid-cols-2 md:mt-8 md:gap-7">
                     <Field id="briefing-nome" label="Nome *" error={errors.name}>
                       <input
                         ref={nameRef}
@@ -380,7 +386,7 @@ export function Configurator() {
                             briefingStore.set({ contact: event.target.value });
                             if (errors.contact) setErrors((current) => ({ ...current, contact: undefined }));
                           }}
-                          placeholder="voce@empresa.com ou (99) 99999-9999"
+                          placeholder="(99) 99999-9999 ou e-mail"
                         />
                       </Field>
                     </div>
@@ -423,12 +429,13 @@ export function Configurator() {
           />
         </div>
 
-        <div className="mt-10 border-t border-line pt-6">
+        <div className="mt-6 border-t border-line pt-4 md:mt-10 md:pt-6">
           <p className="label-mono min-h-4 text-subtle">
             {summaryParts.length > 0 ? summaryParts.join(" · ") : "Nenhuma opção selecionada ainda"}
           </p>
 
-          <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+          {/* Quando os botões não cabem lado a lado, os de envio ficam em cima e o "Voltar" embaixo */}
+          <div className="mt-4 flex flex-col-reverse gap-3 sm:flex-row sm:flex-wrap-reverse sm:items-center sm:justify-between md:mt-6">
             <button
               type="button"
               onClick={() => {
@@ -442,12 +449,13 @@ export function Configurator() {
             </button>
 
             {isLast ? (
-              <div className="flex flex-col gap-3 sm:flex-row">
+              // Empilhados, o WhatsApp (ação principal) fica em cima
+              <div className="flex min-w-0 flex-col-reverse gap-3 sm:flex-row sm:flex-wrap-reverse sm:*:grow">
                 <button
                   type="button"
                   onClick={submitForm}
                   aria-disabled={status === "submitting" ? true : undefined}
-                  className="btn btn-ghost btn-lg btn-wrap aria-disabled:cursor-progress"
+                  className="btn btn-ghost btn-lg aria-disabled:cursor-progress"
                 >
                   {status === "submitting" ? (
                     <LoaderCircle size={16} strokeWidth={1.5} aria-hidden="true" className="animate-spin" />
@@ -463,15 +471,15 @@ export function Configurator() {
                   onClick={onWhatsAppClick}
                   data-cursor="WHATSAPP"
                   data-testid="briefing-whatsapp"
-                  className="btn btn-primary btn-lg btn-wrap"
+                  className="btn btn-primary btn-lg"
                 >
-                  <WhatsAppIcon size={16} className="shrink-0" />
-                  <ButtonLabel>Enviar briefing no WhatsApp</ButtonLabel>
+                  <WhatsAppIcon size={16} />
+                  <ButtonLabel>Enviar no WhatsApp</ButtonLabel>
                   <NewTabHint />
                 </a>
               </div>
             ) : (
-              <button type="submit" className="btn btn-primary btn-lg btn-wrap">
+              <button type="submit" className="btn btn-primary btn-lg">
                 <ButtonLabel>Próximo</ButtonLabel>
                 <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" />
               </button>
@@ -483,17 +491,17 @@ export function Configurator() {
             {status === "sent" && (
               <p className="flex items-start gap-3 border border-white p-4 text-fg">
                 <Check size={18} strokeWidth={1.5} aria-hidden="true" className="mt-0.5 shrink-0" />
-                Briefing enviado. Vou responder pelo contato informado em breve.
+                Pedido enviado. Respondo em breve pelo contato informado.
               </p>
             )}
             {showWhatsAppFallback && (
               <div ref={resultRef} tabIndex={-1} className="border border-white p-5 focus:outline-none">
                 <p className="text-pretty text-fg">
                   {status === "fallback"
-                    ? "O envio por e-mail ainda não está ativo neste site. Envie o mesmo briefing pelo WhatsApp com 1 clique:"
+                    ? "O envio por e-mail ainda não está ativo neste site. Envie o mesmo pedido pelo WhatsApp com 1 clique:"
                     : status === "rate-limited"
                       ? "Muitos envios em sequência. Tente de novo em alguns minutos ou envie agora pelo WhatsApp:"
-                      : "Não consegui enviar agora. Seu briefing já está pronto para o WhatsApp:"}
+                      : "Não consegui enviar agora. Seu pedido já está pronto para o WhatsApp:"}
                 </p>
                 <span className="attention mt-4 flex w-full sm:inline-flex sm:w-auto">
                   <a
@@ -501,7 +509,7 @@ export function Configurator() {
                     target="_blank"
                     rel="noopener noreferrer"
                     data-cursor="WHATSAPP"
-                    className="btn btn-primary btn-lg btn-wrap w-full"
+                    className="btn btn-primary btn-lg w-full"
                   >
                     <WhatsAppIcon size={16} />
                     Enviar no WhatsApp

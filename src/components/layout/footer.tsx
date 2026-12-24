@@ -60,8 +60,9 @@ export function Footer() {
 
   return (
     <footer id="rodape" className="relative overflow-hidden border-t border-line">
-      <div className="container-x grid gap-14 pb-12 pt-20 md:pt-28 lg:grid-cols-12">
-        <Reveal className="lg:col-span-6">
+      <div className="container-x grid gap-14 pb-12 pt-12 md:pt-16 lg:grid-cols-12 lg:pt-28">
+        {/* Só no computador: no celular o formulário e os contatos acabaram de passar, logo acima. */}
+        <Reveal className="hidden lg:col-span-6 lg:block">
           <p className="label-mono text-subtle">Próximo passo</p>
           <h2 className="text-display mt-5 max-w-[14ch] text-[clamp(2rem,1.2rem+3vw,3.5rem)]">
             Tem um projeto em mente?
@@ -69,7 +70,7 @@ export function Footer() {
           <div className="mt-8 flex flex-wrap gap-3">
             <Magnetic>
               <a href="#orcamento" data-cursor="ORÇAMENTO" className="btn btn-primary btn-lg">
-                <ButtonLabel>Iniciar Projeto</ButtonLabel>
+                <ButtonLabel>Pedir orçamento</ButtonLabel>
               </a>
             </Magnetic>
             <a
@@ -84,7 +85,8 @@ export function Footer() {
           </div>
         </Reveal>
 
-        <div className="grid grid-cols-2 gap-10 sm:grid-cols-3 lg:col-span-6">
+        {/* 2 colunas no celular; com a fonte ampliada elas viram 1 em vez de vazar da tela */}
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(6.5rem,1fr))] gap-10 sm:grid-cols-3 lg:col-span-6">
           <nav aria-label="Rodapé">
             <p className="label-mono text-subtle">Navegação</p>
             <ul className="mt-5 grid gap-1">
@@ -111,14 +113,16 @@ export function Footer() {
         </p>
       </div>
 
-      <div className="container-x flex flex-col gap-3 border-t border-line py-6 sm:flex-row sm:items-center sm:justify-between">
+      <div className="container-x flex flex-col gap-x-8 gap-y-3 border-t border-line py-6 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <p className="label-mono text-subtle">
           © {year} {siteConfig.name} — Projetado e desenvolvido por mim
         </p>
-        <p className="label-mono flex items-center gap-3 text-subtle">
-          <span>{siteConfig.location.label}</span>
-          <span aria-hidden="true">·</span>
-          <span>
+        <p className="label-mono text-subtle">
+          {siteConfig.location.label}{" "}
+          <span aria-hidden="true" className="mx-1">
+            ·
+          </span>{" "}
+          <span className="whitespace-nowrap">
             <LocalTime /> BRT
           </span>
         </p>

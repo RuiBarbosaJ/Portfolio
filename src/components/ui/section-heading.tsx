@@ -13,9 +13,9 @@ interface SectionHeadingProps {
 
 export function SectionHeading({ index, label, title, intro, id, className }: SectionHeadingProps) {
   return (
-    <header className={cn("grid gap-8 lg:grid-cols-12 lg:items-end", className)}>
-      <Reveal className="lg:col-span-7">
-        <p className="label-mono flex items-center gap-3 text-muted">
+    <header className={cn("grid gap-5 lg:grid-cols-12 lg:items-end lg:gap-8", className)}>
+      <Reveal className="min-w-0 lg:col-span-7">
+        <p className="label-mono flex flex-wrap items-center gap-x-3 text-muted">
           <span className="text-fg">{index}</span>
           <span aria-hidden="true" className="text-subtle">
             {"//"}
@@ -30,7 +30,7 @@ export function SectionHeading({ index, label, title, intro, id, className }: Se
         </h2>
       </Reveal>
       {intro ? (
-        <Reveal delay={0.1} className="lg:col-span-5 lg:pb-2">
+        <Reveal delay={0.1} className="min-w-0 lg:col-span-5 lg:pb-2">
           <p className="max-w-md text-pretty text-[1.0625rem] leading-relaxed text-muted">{intro}</p>
         </Reveal>
       ) : null}

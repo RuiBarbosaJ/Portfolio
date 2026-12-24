@@ -14,7 +14,7 @@ interface State {
 
 /**
  * Isola qualquer falha do WebGL/R3F (driver, shader, chunk que não carregou).
- * O hero nunca fica preto: o pai mostra o fallback metálico em CSS.
+ * O hero nunca fica com um buraco: o pai tira a cena e fica o orbe parado do banner.
  */
 export class WebGLErrorBoundary extends Component<Props, State> {
   override state: State = { hasError: false };

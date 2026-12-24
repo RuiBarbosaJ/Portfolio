@@ -33,6 +33,8 @@ export async function renderSocialImage() {
   const domain = hasCustomDomain
     ? siteConfig.url.replace(/^https?:\/\//, "")
     : siteConfig.availability.service;
+  // A mesma linha que fica sob o nome no cartão do hero ("Dev · AI Eng").
+  const tagline = siteConfig.profile.tagline.map((part) => part.text).join(" · ");
   const verticals = [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1100];
   const horizontals = [105, 210, 315, 420, 525];
 
@@ -142,15 +144,14 @@ export async function renderSocialImage() {
             <div
               style={{
                 marginTop: 28,
-                fontSize: 40,
+                fontSize: 48,
                 fontWeight: 700,
-                letterSpacing: -1.2,
+                letterSpacing: -1.4,
                 lineHeight: 1.05,
                 color: "#a3a3a3",
-                maxWidth: 640,
               }}
             >
-              Seu site não deveria parecer com o de todo mundo.
+              {tagline}
             </div>
           </div>
 

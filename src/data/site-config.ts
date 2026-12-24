@@ -72,17 +72,30 @@ export const siteConfig = {
     github: "https://github.com/RuiBarbosaJ",
     linkedin: "https://www.linkedin.com/in/rui-barbosa-295abb290/",
   },
+  /** Cartão de perfil do hero (estilo LinkedIn, pedido do Rui). */
+  profile: {
+    /**
+     * Linha logo abaixo do banner, ao lado/abaixo da foto ("Dev · AI Eng"). Partes em inglês
+     * levam `lang: "en"` (o leitor de tela pronuncia em inglês — WCAG 3.1.2).
+     */
+    tagline: [{ text: "Dev" }, { text: "AI Eng", lang: "en" }] as ReadonlyArray<{ text: string; lang?: string }>,
+    /**
+     * Foto redonda em /public, em cores (como no LinkedIn). Quadrada, rosto centralizado,
+     * mín. 400×400 px. null = monograma (siteConfig.monogram) no lugar da foto.
+     */
+    photo: "/profile/photo.webp" as string | null,
+  },
   /**
    * Link discreto no rodapé (arquivo em /public). null = oculto.
-   * O PDF da v1 lista empregos CLT — proibido no site. Para reativar, gere uma versão
-   * só com freelas/projetos, salve em /public e aponte aqui (ex.: "/curriculo-rui-barbosa.pdf").
+   * O PDF do currículo tem datas de cada emprego — o site mostra a trajetória sem datas
+   * (src/data/journey.ts). Para reativar, gere uma versão sem datas e aponte aqui.
    */
   resume: null as string | null,
+  /** Menu: no máximo 3 itens (pedido do Rui). `section` = id da seção que acende o item. */
   nav: [
-    { label: "Projetos", href: "#projetos" },
-    { label: "Serviços", href: "#servicos" },
-    { label: "Processo", href: "#processo" },
-    { label: "Contato", href: "#orcamento" },
+    { label: "Projetos", href: "#projetos", section: "projetos" },
+    { label: "Trajetória", href: "#trajetoria", section: "trajetoria" },
+    { label: "Contato", href: "#contato-direto", section: "contato" },
   ],
 } as const;
 
