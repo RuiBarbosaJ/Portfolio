@@ -9,9 +9,8 @@ import { getService, type ServiceId } from "@/data/services";
  */
 
 /**
- * Passos do configurador de orçamento — fonte única: o contador "Passo 0X / 0Y",
- * a barra de etapas e a legenda do hero ("briefing em N passos") derivam daqui.
- * Mudou a quantidade? Revise também a intro da seção Contato (escrita por extenso).
+ * Passos do configurador de orçamento — fonte única: o contador "Passo 0X / 0Y" e a barra de etapas
+ * derivam daqui. Mudou a quantidade? Revise também a intro da seção Contato (escrita por extenso).
  */
 export const CONFIGURATOR_STEP_LABELS = ["Serviços", "Objetivo", "Seus dados"] as const;
 export const CONFIGURATOR_STEPS = CONFIGURATOR_STEP_LABELS.length;
@@ -66,6 +65,13 @@ export function normalizeBriefing(briefing: Briefing): Briefing {
     contact: briefing.contact.trim(),
     summary: briefing.summary.trim(),
   };
+}
+
+/** Objetivo do passo 2 quando todos os serviços escolhidos apontam para o mesmo; senão, null (a pergunta fica aberta). */
+export function suggestedGoal(ids: readonly ServiceId[]): GoalId | null {
+  const goals = new Set(ids.map((id) => getService(id)?.goal ?? null));
+  const [goal = null] = goals;
+  return goals.size === 1 ? goal : null;
 }
 
 function serviceLabels(ids: readonly ServiceId[]): string {

@@ -1,13 +1,14 @@
 ---
 name: scifi-monochrome-art-direction
-description: Direção de arte "Sci-Fi Clean" monocromática do portfólio Rui Barbosa. Use ao criar, revisar ou ajustar qualquer elemento visual — seções, componentes, tipografia, cores, animações, cursor, hero, capas de projeto, metal líquido/shader — para manter a paleta estrita preto e branco, a composição autoral e o padrão Awwwards, e para evitar o visual de template.
+description: Direção de arte "Sci-Fi Clean" monocromática do portfólio Rui Barbosa. Use ao criar, revisar ou ajustar qualquer elemento visual — seções, componentes, tipografia, cores, animações, cursor, hero (cartão de perfil, banner, nome em vidro), capas de projeto, metal líquido/shader — para manter a paleta estrita preto e branco (e a exceção restrita ao cartão do hero), a composição autoral e o padrão Awwwards, e para evitar o visual de template.
 ---
 
 # Sci-Fi Clean · Monocromático
 
 Frase-guia: **instrumento de precisão, não pôster de ficção científica.**
-Preto absoluto, linhas finas, rótulos em mono, tipografia enorme e um único efeito
-"vivo": o metal líquido. Tudo o que não comunica, sai.
+Preto absoluto, linhas finas, rótulos em mono, tipografia enorme e um único ponto de destaque: o
+banner do cartão de perfil do hero, com o nome em vidro e o orbe de metal líquido no lugar do sol —
+o cartão é a única área em cores do site (pedido do Rui). Tudo o que não comunica, sai.
 
 ## 1. Cor — só tokens
 
@@ -24,8 +25,12 @@ Preto absoluto, linhas finas, rótulos em mono, tipografia enorme e um único ef
 
 - `@theme` zera a paleta (`--color-*: initial`): `text-blue-500` e afins **não existem**. Não
   reintroduza cor por `style={{}}`, SVG `fill`, sombra ou shader.
+- **Exceção (pedido do Rui, dez/2026), restrita ao cartão de perfil do hero:** banner colorido
+  (`src/assets/profile/banner.webp`, que o nome em vidro refrata) com o orbe de metal líquido na mesma
+  paleta, foto em cores, cantos arredondados do cartão e botões em pílula. Fora do cartão, nada
+  disso: o resto do site segue P&B estrito e reto.
 - Botão primário = branco sólido com texto preto. É o único bloco "claro" da tela: use com
-  parcimônia (1 CTA primário por dobra).
+  parcimônia (1 CTA primário por dobra). No hero, é a pílula "Disponível para projetos".
 - `text-subtle` é para labels e legendas curtas; parágrafo de leitura usa `text-muted`.
   Nunca escureça o `subtle` abaixo de `#7a7a7a` (reprova WCAG AA).
 
@@ -38,24 +43,94 @@ Preto absoluto, linhas finas, rótulos em mono, tipografia enorme e um único ef
 | Corpo | Inter | 16–18px, `text-muted`, `max-w` ~60ch, `text-pretty` |
 | Rótulos / HUD / números | Geist Mono | `label-mono`: caixa alta, 10–12px, tracking `.18em` |
 
-- Escala com `clamp()`/`min()` atrelada à largura **e** à altura (`svh`) — a headline do hero
-  precisa caber inteira no 1º viewport de 320px a 1920px+.
+- Escala com `clamp()`/`min()` atrelada à largura **e** à altura (`svh`) nos títulos de dobra.
+  O nome (h1) do hero mede pelo cartão (`cqi`, tracking 0): largura útil ÷ 7,2, em 2 linhas, "Rui /
+  Barbosa"; no cartão ≥ 42rem a altura do banner também limita (2 linhas têm de caber), e no notebook
+  ele passa a caber numa linha só, abaixo do orbe; nas telas baixas (deitado, `max-height: 40rem`),
+  ÷ 9,9 (teto `6rem`) numa linha. Precisa caber inteiro no 1º viewport de 320px a 1920px+, e quebrar sem cortar
+  com texto ampliado.
 - Syne 800 é larga: meça a razão largura/fonte antes de dimensionar texto gigante (ex.: o
-  "RUI BARBOSA" do rodapé usa `9cqi`).
-- Contorno de letra: filtro SVG `feMorphology` (como os "ecos" do hero), nunca `-webkit-text-stroke`.
+  "RUI BARBOSA" do rodapé usa `9cqi`; no hero, "Barbosa" tem razão ≈ 6,8 e "Rui Barbosa" ≈ 9,7).
+- Contorno de letra: filtro SVG `feMorphology` (como o aro do nome em vidro, em `hero.tsx`),
+  nunca `-webkit-text-stroke`.
 
 ## 3. Composição — autoral, não template
 
-- **Hero "visor"**: cantoneiras nas 4 bordas, HUD em mono (coordenadas, hora local BRT),
-  headline em escada (linhas desalinhadas com recuos em `em`), rótulo vertical à esquerda
-  no desktop, metal líquido deslocado para a direita (paisagem) ou para cima (retrato).
+- **Hero = cartão de perfil no formato do LinkedIn** (pessoal, não pitch — pedido do Rui, dez/2026;
+  `hero.tsx`, estilos no bloco "Hero: cartão de perfil" do `globals.css`), na largura toda do conteúdo:
+  - banner com a paisagem da capa do LinkedIn dele (pôr do sol + ondas em camadas), redesenhada
+    em vetor (`src/assets/profile/banner.svg`, gerado por `scripts/banner/build-banner.py` a partir
+    de cristas medidas na referência) e servida em WebP (`banner.webp`, `rasterize-banner.mjs`);
+  - **orbe de metal líquido no lugar do sol** (ver seção 6): mesmo tamanho, atrás da duna, dentro do
+    aro, nas cores da paisagem, em movimento;
+  - nome (h1) em vidro sobre o banner (ver abaixo) e foto redonda em cores (`profile.photo`; sem
+    foto, monograma) sobre a borda do banner, com aro da cor do cartão;
+  - abaixo: `Dev · AI Eng` (`profile.tagline`), local + link "Informações de contato"
+    (→ `#contato-direto`), pílulas `.pill-solid` "Disponível para projetos" (→ `#orcamento`) e
+    `.pill-outline` "Enviar mensagem" (WhatsApp; no celular, "Mensagem"), ícones redondos das redes e bio curta em 1ª
+    pessoa, separada por hairline;
+  - layout pela largura do **cartão** (container `profile`, não a tela): < 19,5rem = banner 4:3, nome na
+    base do banner, foto embaixo à esquerda sobrepondo o banner e tudo empilhado · ≥ 19,5rem = cargo,
+    local e contato ao lado da foto, ações na largura toda (a bio começa na 1ª tela) · ≥ 32rem = banner
+    2,4:1, cargo e ações à direita da foto · ≥ 40rem = local e "Informações de contato" na mesma linha
+    (antes disso empilhados, senão o "·" fica pendurado na quebra) · ≥ 42rem = foto de 10rem e banner
+    com altura mínima de 17,5rem até chegar a 4:1 · ≥ 68rem = bio em coluna própria à direita · telas
+    baixas (deitado, até 40rem de altura) = banner entre 4:1 e 5:1 conforme a altura (`42svh`), nome
+    numa linha, respiros menores e foto subindo só um pouco (`--overlap: 0.1`), para o nome ficar a
+    pelo menos 6px do orbe. Foto, recuos e tamanho do nome mudam juntos pelas variáveis de
+    `.profile-banner, .profile-body`
+    (`--photo`, `--overlap`, `--pad`, `--gap`, `--name-size`; um container não consulta a si mesmo,
+    por isso não ficam no `.profile-card`);
+  - no computador (≥ 64rem deitado) o hero ocupa a 1ª tela menos a faixa de ferramentas, que fecha a
+    dobra; o cartão cabe inteiro na 1ª tela até em 1366×600 (notebook com favoritos) e 1280×560 (Full
+    HD com zoom de 150%). Tablet em pé segue o fluxo normal.
+- **Margens laterais** generosas em telas grandes (pedido do Rui): `--gutter` = 20px no celular,
+  ~100px nos notebooks de 1366–1440, teto de 104px (`container-x` e header). Não volte para
+  margens de ~48px no notebook.
+- **Nome em vidro** ("Liquid Glass" do iOS 26; o pedido foi letras cristalinas/cromadas sobre o
+  fundo): o h1 ocupa a mesma caixa do banner e recorta a mesma imagem (`background-clip: text`,
+  `--banner-img`, mesmo `--banner-x` e `cover`), por isso fica alinhado ao fundo. O filtro
+  `#glass-sm|md|lg` (`GlassFilters` em `hero.tsx`) faz: lente nas bordas (o alfa encolhido e
+  suavizado vira relevo; a inclinação desloca o banner e o miolo continua fiel ao fundo), corpo só
+  3% mais claro (sem `saturate`, sem véu), luz com gama nas bordas viradas para cima/esquerda, aro
+  fino mais forte do lado da luz e halo escuro de ≥ 3px por fora (é ele que garante o contraste
+  ≥ 3:1 sobre as faixas claras do banner; medido em 100% da borda). Raios em px de CSS,
+  proporcionais ao corpo da letra; a escala vem da largura do cartão (`@container profile`:
+  `#glass-sm` < 25rem, `#glass-md` ≥ 25rem, `#glass-lg` ≥ 40rem; telas baixas: sm, md ≥ 44rem,
+  lg ≥ 55rem).
+  Sem suporte a `background-clip: text`, fica o texto branco. Regras:
+  - mudou posição/tamanho do banner → mude no h1 e no `.banner-orb` também;
+  - nunca `overflow: hidden` no `.profile-banner`: o banner cresce junto com o h1
+    (`aspect-ratio`) quando o nome quebra com espaçamento ampliado, e o `hidden` cortaria o nome;
+  - `prefers-contrast: more` e `prefers-reduced-transparency: reduce` → nome branco sólido com
+    sombra e banner (com o orbe) escurecido 50%; `forced-colors` → sem banner, sem orbe e sem vidro,
+    nome em `CanvasText`;
+  - peso: o filtro roda na CPU no Safari/iPhone. Área do filtro = caixa do h1 (sem folga), nada de
+    `saturate`/`backdrop-filter`/`feTurbulence`, banner em bitmap (nunca o SVG com desfoques como
+    fundo). Uma versão "assada" em imagem seria mais leve, mas troca texto real por imagem de texto
+    (WCAG 1.4.5) e perde a quebra com espaçamento ampliado: só com aval do Rui.
 - Grade de 12 colunas com assimetria proposital (ex.: texto em 5 colunas, CTAs em 7).
 - Hairlines (`border-line`) e `bg-grid` sutil substituem caixas e sombras.
+- **Borda = clicável.** Informação (entregas do serviço, stack) vai em texto corrido, `list-inline`
+  ("A · B · C"); com borda ela ficava igual aos botões secundários. Exceção: as tags da Trajetória.
+- **Ações:** uma principal com um nome só, "Pedir orçamento"; o rótulo diz o que acontece. Duas ações
+  do mesmo item ficam lado a lado ("WhatsApp" e "+ Orçamento"; "Ver case" e "Visitar projeto") e, em
+  cartões vizinhos, na mesma linha (no pé do cartão). O rótulo quebra entre palavras, nunca no meio.
+- **Menu sempre à vista** (≤ 3 itens, sem botão nem tela cheia): `.nav-link` com linha sob o item da
+  seção em leitura. No celular a barra é sólida; do tablet para cima, translúcida com desfoque leve.
+  Só com a letra muito ampliada (ou zoom alto) ela deixa de ser fixa e rola com a página.
+- **Opções de formulário:** no celular, linhas de largura inteira coladas (`.choices`); a partir de
+  40rem, chips lado a lado.
 - Numeração e rótulos mono ("01 — Serviços") dão ritmo editorial.
-- **Ações = instrumento, não botões soltos**: no hero, as CTAs são um painel de teclas
-  acoplado à base do visor (`hero-deck.tsx`): legenda útil em cima (nº de cases, telefone,
-  "briefing em 3 passos"), ação embaixo, hairlines entre teclas e a tecla principal branca
-  com a mira por dentro. Reaproveite essa linguagem antes de criar um grupo de botões novo.
+- **Redes = teclas redondas** (`.social-key`, `hero-social.tsx`): GitHub, LinkedIn e Instagram (o
+  WhatsApp é o botão "Enviar mensagem"); círculo de 44px, borda `line`, fundo `surface-2`, ícone
+  `metal-200` que acende em branco no hover. Ícones sempre P&B.
+- **Faixa de ferramentas**: logos monocromáticos (sprite `public/icons/tools.svg`, `currentColor`
+  em `metal-200`) + nome em mono `text-muted`, separados por losangos. Nunca logo colorido.
+- **Trajetória = árvore, não linha do tempo**: 2 colunas (Experiência | Formação); marca da
+  empresa (monograma ou ícone) no topo do tronco, papéis como ramos com nó de ícone, meta em
+  mono, "o que somou" em `text-muted` e tags com borda. Sem datas (pedido do Rui): o vínculo de hoje
+  leva "● Atual" escrito.
 - **Estados ligados = tecla acesa**: toggles (`aria-pressed`) acendem em branco com texto
   preto, como os filtros de projetos (`projects-section.tsx`). Nunca sinalize
   estado só por cor de borda; em `forced-colors` o estado ganha contorno `Highlight`.
@@ -79,15 +154,24 @@ Preto absoluto, linhas finas, rótulos em mono, tipografia enorme e um único ef
 - Para enquadrar o card inteiro a partir de um botão interno: `data-cursor-frame="<id do card>"`.
 - Campos de texto ocultam a mira (o cursor de texto nativo aparece).
 
-## 6. Metal líquido (WebGL)
+## 6. Metal líquido (WebGL) — orbe no lugar do sol
 
-- Monocromático por construção: ambiente procedural em cinzas, fresnel e especular brancos.
-  Nada de HDRI colorido, bloom ou pós-processamento.
-- Distorção de hover sutil (o metal "respira" na direção do ponteiro), sem pulos.
-- Posição/escala por proporção de tela em `computeLayout()`; o texto acima do metal sempre
-  tem scrim (gradiente preto) ou `text-legible`.
-- Fallback CSS (`.metal-orb`) precisa parecer intencional: esfera cromada P&B, nunca um
-  vazio ou um "carregando".
+Pedido do Rui (dez/2026): a bola que ficava grande ao lado do cartão foi para o banner, no lugar do
+sol — pequena, na mesma posição, com o mesmo movimento e a paleta da paisagem.
+
+- **Lê como sol:** ~2/3 à mostra acima da duna (pela metade ela parecia um morro), centrado no aro, e
+  a deformação nunca passa do aro (`orbScene.amplitude`).
+- **Paleta:** só as cores do banner (azul-marinho, terra, terracota, coral, pêssego, creme), por
+  `sunset()` em `shaders.ts`: o cromado é calculado em luminância e convertido. O azul entra só nos
+  reflexos virados para baixo. Nada de HDRI, bloom ou pós-processamento.
+- **Profundidade:** a duna da frente e a sombra dela passam por cima do orbe (`sun-front.webp`).
+- **Movimento:** ondulação e giro contínuos; o metal "respira" na direção do ponteiro, sem pulos. Ao
+  rolar a página, sobe um pouco por trás da duna.
+- **Parado é o mesmo orbe:** sem WebGL (ou com reduced motion) fica o quadro que já está no
+  `banner.webp`. Mudou shader, tamanho ou posição? Rode o rasterizador (`CLAUDE.md` → WebGL), senão a
+  entrada da animação dá um salto.
+- O orbe CSS (`.metal-orb`) é só o da 404 e segue P&B: esfera cromada, nunca um vazio ou um
+  "carregando".
 
 ## 7. Capas de projeto
 
@@ -99,15 +183,25 @@ Preto absoluto, linhas finas, rótulos em mono, tipografia enorme e um único ef
 Neon e brilhos coloridos · gradientes coloridos · glassmorphism pesado (blur forte + bordas
 brilhantes) · emojis · sombras coloridas · ícones de marca coloridos · cantos
 arredondados em cards e botões (o sistema é reto; círculo só em indicador funcional:
-ponto de status, rádio, orbe) · stock photos · carrosséis automáticos ·
-animações que bloqueiam a leitura · seção de experiências CLT / empresas.
+ponto de status, rádio, orbe — e, a pedido do Rui, a foto e os ícones das redes no hero) ·
+stock photos · carrosséis automáticos · animações que bloqueiam a leitura · datas de emprego
+(anos, períodos, tempo de casa) na trajetória.
+
+**Exceção, só no cartão de perfil do hero** (pedido do Rui, dez/2026): banner colorido (com os
+gradientes da paisagem e o orbe na mesma paleta), foto em cores, o nome em vidro que refrata o banner (sem desfoque de
+fundo), cantos arredondados do cartão e botões em pílula. Nada disso vale para outra seção.
 
 ## 9. Checklist antes de entregar uma mudança visual
 
-1. Só tokens da paleta? Nenhuma cor nova em CSS, SVG ou shader?
-2. Hierarquia: 1 headline, 1 CTA primário por dobra, corpo em `text-muted`?
+1. Só tokens da paleta? Nenhuma cor nova em CSS, SVG ou shader (fora o cartão do hero)?
+2. Hierarquia: 1 título por dobra, no máximo 1 CTA primário por dobra (no hero, a pílula
+   "Disponível para projetos"), corpo em `text-muted`?
 3. 320px, 390px, 768px, 1024px, 1440px e 1920px sem overflow e sem texto cortado?
-4. Contraste legível sobre o metal (scrim ou `text-legible`)?
+4. Contraste legível: nome em vidro conferido sobre o banner em todas as larguras e no modo
+   contraste (texto sólido); texto sobre imagem com scrim ou `text-legible`?
 5. Movimento só com transform/opacity e respeitando reduced motion?
-6. Elementos interativos com alvo ≥ 44×44 e `data-cursor` quando fizer sentido?
-7. Rodou a skill `cross-device-webgl-qa`?
+6. Elementos interativos com alvo ≥ 44×44 e `data-cursor` quando fizer sentido? Nada informativo com
+   borda de botão?
+7. Mexeu no banner? O h1 e o orbe acompanham (mesma caixa, `--banner-x`, `cover`), o rasterizador
+   rodou e o `.profile-banner` continua sem `overflow: hidden`?
+8. Rodou a skill `cross-device-webgl-qa`?

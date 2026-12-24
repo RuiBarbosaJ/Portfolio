@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowUpRight, X } from "lucide-react";
-import { useEffect, useRef, useState, type SyntheticEvent } from "react";
+import { Fragment, useEffect, useRef, useState, type SyntheticEvent } from "react";
 import { WhatsAppIcon } from "@/components/icons/brand-icons";
 import { ButtonLabel } from "@/components/ui/button-label";
 import type { Project } from "@/data/projects";
@@ -10,6 +10,22 @@ import { getLenis, scrollToTarget } from "@/lib/scroll";
 import { whatsappUrl } from "@/lib/whatsapp";
 import { ProjectCover } from "./project-cover";
 import { NewTabHint } from "@/components/ui/new-tab-hint";
+
+/** Endereço sem o protocolo; se não couber na linha, quebra antes de um ponto (loja / .com.br). */
+function LinkHost({ url }: { url: string }) {
+  const [first, ...rest] = url.replace(/^https?:\/\/|\/$/g, "").split(/(?=\.)/);
+  return (
+    <span>
+      {first}
+      {rest.map((part, index) => (
+        <Fragment key={index}>
+          <wbr />
+          {part}
+        </Fragment>
+      ))}
+    </span>
+  );
+}
 
 interface CaseDrawerProps {
   project: Project | null;
@@ -101,7 +117,7 @@ export function CaseDrawer({ project, number, onClose }: CaseDrawerProps) {
           data-lenis-prevent=""
           onAnimationEnd={handleAnimationEnd}
         >
-          <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-line bg-abyss px-5 py-3 sm:px-8">
+          <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-line bg-abyss px-fit-5 py-3 sm:px-8">
             <p className="label-mono text-muted">
               Case {number} <span className="text-subtle">{"//"}</span> {project.category}
             </p>
@@ -115,7 +131,7 @@ export function CaseDrawer({ project, number, onClose }: CaseDrawerProps) {
             </button>
           </div>
 
-          <div className="px-5 pb-12 pt-6 sm:px-8">
+          <div className="px-fit-5 pb-12 pt-6 sm:px-8">
             <ProjectCover project={project} number={number} sizes="(min-width: 672px) 640px, 100vw" />
 
             <h2
@@ -127,34 +143,29 @@ export function CaseDrawer({ project, number, onClose }: CaseDrawerProps) {
             </h2>
             <p className="mt-4 text-pretty text-[1.0625rem] leading-relaxed text-muted">{project.summary}</p>
 
-            <dl className="mt-10 grid gap-px border border-line bg-line">
+            <dl className="mt-8 grid gap-px border border-line bg-line">
               {[
                 ["Desafio", project.challenge],
                 ["Solução", project.solution],
                 ["Resultado", project.result],
               ].map(([term, description]) => (
-                <div key={term} className="grid gap-2 bg-abyss p-5 sm:grid-cols-[8rem_1fr] sm:gap-6">
+                <div key={term} className="grid gap-2 bg-abyss p-fit-5 sm:grid-cols-[8rem_1fr] sm:gap-6">
                   <dt className="label-mono pt-1 text-subtle">{term}</dt>
                   <dd className="text-pretty leading-relaxed text-fg">{description}</dd>
                 </div>
               ))}
             </dl>
 
-            <div className="mt-10">
+            <div className="mt-8">
               <p className="label-mono text-subtle">Stack</p>
-              <ul className="mt-4 flex flex-wrap gap-2">
+              <ul className="list-inline mt-3 font-mono text-[0.75rem] uppercase leading-relaxed tracking-[0.1em] text-muted">
                 {project.stack.map((tech) => (
-                  <li
-                    key={tech}
-                    className="border border-line px-3 py-1.5 font-mono text-[0.75rem] uppercase tracking-[0.1em] text-muted"
-                  >
-                    {tech}
-                  </li>
+                  <li key={tech}>{tech}</li>
                 ))}
               </ul>
             </div>
 
-            <div className="mt-10">
+            <div className="mt-8">
               <p className="label-mono text-subtle">Link</p>
               <div className="mt-4 flex flex-wrap gap-3">
                 {project.link ? (
@@ -164,7 +175,7 @@ export function CaseDrawer({ project, number, onClose }: CaseDrawerProps) {
                     rel="noopener noreferrer"
                     className="btn btn-ghost"
                   >
-                    {project.link.replace(/^https?:\/\//, "").replace(/\/$/, "")}
+                    <LinkHost url={project.link} />
                     <ArrowUpRight size={16} strokeWidth={1.5} aria-hidden="true" />
                     <NewTabHint />
                   </a>
@@ -176,7 +187,7 @@ export function CaseDrawer({ project, number, onClose }: CaseDrawerProps) {
                     className="btn btn-ghost"
                   >
                     <WhatsAppIcon size={16} />
-                    Solicitar demonstração
+                    Pedir demonstração
                     <NewTabHint />
                   </a>
                 )}

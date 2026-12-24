@@ -28,12 +28,13 @@ function ProjectCard({ project, onOpen }: { project: Project; onOpen: (project: 
   return (
     <motion.li
       layout
+      className="min-w-0"
       initial={{ opacity: 0, y: 28 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.25 } }}
       transition={{ duration: 0.7, ease: EASE }}
     >
-      <article id={`case-${project.slug}`} className="group relative" {...handlers}>
+      <article id={`case-${project.slug}`} className="group relative flex h-full flex-col" {...handlers}>
         <svg aria-hidden="true" width="0" height="0" className="absolute">
           <filter id={filterId} x="-6%" y="-6%" width="112%" height="112%" colorInterpolationFilters="sRGB">
             <feTurbulence
@@ -57,50 +58,50 @@ function ProjectCard({ project, onOpen }: { project: Project; onOpen: (project: 
 
         <ProjectCover project={project} number={number} filterId={filterId} distort={active} />
 
-        <div className="mt-6 flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
-          <div className="min-w-0">
-            <p className="label-mono text-subtle">
-              {number} <span aria-hidden="true">—</span> {project.category}
-            </p>
-            <h3 className="text-display mt-3 text-[clamp(1.85rem,1.3rem+1.6vw,2.9rem)]">
-              <button
-                type="button"
-                onClick={() => onOpen(project)}
-                data-cursor="VER CASE"
-                data-cursor-frame={`case-${project.slug}`}
-                aria-haspopup="dialog"
-                className="inline-flex min-h-11 items-center text-left after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-1 focus-visible:after:outline-offset-4 focus-visible:after:outline-white"
-              >
-                <span className="roll">
-                  <span>{project.title}</span>
-                  <span aria-hidden="true">{project.title}</span>
-                </span>
-                <span className="sr-only">: ver case</span>
-              </button>
-            </h3>
-          </div>
+        <p className="label-mono mt-6 text-subtle">
+          {number} <span aria-hidden="true">—</span> {project.category}
+        </p>
+        <h3 className="text-display mt-2 text-[clamp(1.85rem,1.3rem+1.6vw,2.9rem)] md:mt-3">
+          <button
+            type="button"
+            onClick={() => onOpen(project)}
+            data-cursor="VER CASE"
+            data-cursor-frame={`case-${project.slug}`}
+            aria-haspopup="dialog"
+            className="inline-flex min-h-11 max-w-full items-center text-left after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-1 focus-visible:after:outline-offset-4 focus-visible:after:outline-white"
+          >
+            <span className="roll">
+              <span>{project.title}</span>
+              <span aria-hidden="true">{project.title}</span>
+            </span>
+            <span className="sr-only">: ver case</span>
+          </button>
+        </h3>
+
+        <p className="mt-3 max-w-xl text-pretty leading-relaxed text-muted">{project.summary}</p>
+        <p className="label-mono mt-4 text-subtle">{project.stack.slice(0, 3).join(" · ")}</p>
+
+        {/* As duas ações sempre no mesmo lugar: lado a lado e no pé do card, alinhadas com o vizinho.
+            "Ver case" é o próprio card (o botão do título cobre a área toda): aqui é só o desenho, e o
+            clique atravessa. */}
+        <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 pt-4">
           <span
             aria-hidden="true"
-            className="label-mono mt-1 inline-flex min-h-11 shrink-0 items-center gap-2 border border-line px-3 text-muted transition-colors duration-500 group-hover:border-white group-hover:text-fg"
+            className="label-mono inline-flex min-h-11 shrink-0 items-center gap-2 border border-line-strong px-3 text-fg transition-colors duration-500 group-hover:border-white"
           >
             Ver case
-            <ArrowUpRight
+            <ArrowRight
               size={14}
               strokeWidth={1.5}
-              className="transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+              className="transition-transform duration-500 group-hover:translate-x-0.5"
             />
           </span>
-        </div>
-
-        <p className="mt-4 max-w-xl text-pretty leading-relaxed text-muted">{project.summary}</p>
-
-        <div className="relative z-10 mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
           {project.link ? (
             <a
               href={project.link}
               target="_blank"
               rel="noopener noreferrer"
-              className="label-mono inline-flex min-h-11 items-center gap-2 text-fg underline decoration-line-strong underline-offset-[6px] transition-colors duration-300 hover:decoration-white"
+              className="label-mono relative z-10 inline-flex min-h-11 items-center gap-2 text-fg underline decoration-line-strong underline-offset-[6px] transition-colors duration-300 hover:decoration-white"
             >
               Visitar projeto
               <span className="sr-only"> {project.title}</span>
@@ -112,15 +113,14 @@ function ProjectCard({ project, onOpen }: { project: Project; onOpen: (project: 
               href={whatsappUrl(demoMessage)}
               target="_blank"
               rel="noopener noreferrer"
-              className="label-mono inline-flex min-h-11 items-center gap-2 text-fg underline decoration-line-strong underline-offset-[6px] transition-colors duration-300 hover:decoration-white"
+              className="label-mono relative z-10 inline-flex min-h-11 items-center gap-2 text-fg underline decoration-line-strong underline-offset-[6px] transition-colors duration-300 hover:decoration-white"
             >
               <WhatsAppIcon size={14} />
-              Solicitar demonstração
+              Pedir demonstração
               <span className="sr-only"> de {project.title}</span>
               <NewTabHint />
             </a>
           )}
-          <span className="label-mono text-subtle">{project.stack.slice(0, 3).join(" · ")}</span>
         </div>
       </article>
     </motion.li>
@@ -129,7 +129,7 @@ function ProjectCard({ project, onOpen }: { project: Project; onOpen: (project: 
 
 function NextProjectCard() {
   return (
-    <motion.li layout className="md:col-span-2" transition={{ duration: 0.7, ease: EASE }}>
+    <motion.li layout className="min-w-0 md:col-span-2" transition={{ duration: 0.7, ease: EASE }}>
       <a
         href="#orcamento"
         data-cursor="ORÇAMENTO"
@@ -137,18 +137,16 @@ function NextProjectCard() {
           event.preventDefault();
           scrollToTarget("#orcamento");
         }}
-        className="group relative flex flex-col gap-8 overflow-hidden border border-dashed border-line-strong p-6 transition-colors duration-500 hover:border-white hover:bg-surface sm:p-10 md:flex-row md:items-center md:justify-between"
+        className="group relative flex flex-col gap-8 overflow-hidden border border-dashed border-line-strong p-fit-5 transition-colors duration-500 hover:border-white hover:bg-surface sm:p-10 md:flex-row md:items-center md:justify-between"
       >
         <div>
-          <p className="label-mono text-subtle">
-            {String(projects.length + 1).padStart(2, "0")} — Próximo case
-          </p>
+          <p className="label-mono text-subtle">Próximo case</p>
           <p className="text-display mt-4 text-[clamp(1.85rem,1.2rem+2.2vw,3.25rem)] text-balance">
             Seu projeto pode ser o próximo.
           </p>
         </div>
-        <span className="btn btn-primary btn-lg shrink-0 self-start md:self-auto">
-          Solicitar orçamento
+        <span className="btn btn-primary btn-lg self-start md:self-auto">
+          Pedir orçamento
           <ArrowRight
             size={16}
             strokeWidth={1.5}
@@ -166,8 +164,6 @@ export function ProjectsSection() {
   const [selected, setSelected] = useState<Project | null>(null);
 
   const visible = filter === "all" ? projects : projects.filter((project) => project.filters.includes(filter));
-  const countFor = (id: "all" | ProjectFilter) =>
-    id === "all" ? projects.length : projects.filter((project) => project.filters.includes(id)).length;
 
   return (
     <section id="projetos" aria-labelledby="projetos-titulo" className="section-y relative border-t border-line">
@@ -180,7 +176,7 @@ export function ProjectsSection() {
           intro="Lojas, plataformas e automações que resolvem problemas de negócio de verdade. Abra cada case para ver desafio, solução e stack."
         />
 
-        <div role="group" aria-label="Filtrar projetos por categoria" className="mt-12 flex flex-wrap gap-2 md:mt-16">
+        <div role="group" aria-label="Filtrar projetos por categoria" className="mt-8 flex flex-wrap gap-2 md:mt-14">
           {projectFilters.map((item) => {
             const pressed = filter === item.id;
             return (
@@ -190,22 +186,19 @@ export function ProjectsSection() {
                 aria-pressed={pressed}
                 onClick={() => setFilter(item.id)}
                 className={cn(
-                  "inline-flex min-h-11 items-center gap-3 border px-4 text-[0.9rem] transition-colors duration-300",
+                  "inline-flex min-h-11 items-center border px-4 text-[0.9rem] transition-colors duration-300",
                   pressed
                     ? "border-white bg-white text-black"
                     : "border-line text-muted hover:border-line-strong hover:text-fg",
                 )}
               >
                 {item.label}
-                <span className={cn("font-mono text-[0.6875rem]", pressed ? "text-black/60" : "text-subtle")}>
-                  {String(countFor(item.id)).padStart(2, "0")}
-                </span>
               </button>
             );
           })}
         </div>
 
-        <motion.ul layout className="mt-10 grid gap-x-8 gap-y-16 md:mt-14 md:grid-cols-2">
+        <motion.ul layout className="mt-8 grid gap-x-8 gap-y-12 md:mt-12 md:grid-cols-2 md:gap-y-16">
           <AnimatePresence mode="popLayout" initial={false}>
             {visible.map((project) => (
               <ProjectCard key={project.slug} project={project} onOpen={setSelected} />

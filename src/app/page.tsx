@@ -3,8 +3,8 @@ import { Header } from "@/components/layout/header";
 import { ProjectsSection } from "@/components/projects/projects-section";
 import { Contact } from "@/components/sections/contact";
 import { Hero } from "@/components/sections/hero";
+import { Journey } from "@/components/sections/journey";
 import { Marquee } from "@/components/sections/marquee";
-import { Process } from "@/components/sections/process";
 import { Services } from "@/components/sections/services";
 import { Preloader } from "@/components/ui/preloader";
 import { services } from "@/data/services";
@@ -50,7 +50,7 @@ export default function HomePage() {
         <Marquee />
         <Services />
         <ProjectsSection />
-        <Process />
+        <Journey />
         <Contact />
       </main>
       <Footer />

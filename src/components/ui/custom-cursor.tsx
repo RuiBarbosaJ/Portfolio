@@ -139,6 +139,13 @@ function TargetLockCursor() {
       };
     };
 
+    /** Etiqueta: junto do ponteiro (cards) ou no canto da mira (botões); sem espaço acima (menu fixo), abaixo. */
+    const tagSpot = (): [number, number] => {
+      if (state.large) return [state.px + 18, state.py + 20];
+      const above = springs.tl.y - 26;
+      return [springs.tl.x, above >= 0 ? above : springs.bl.y + 8];
+    };
+
     const setMode = (mode: Mode, frame: HTMLElement | null = null, label = "") => {
       const sameLock = mode === "lock" && frame === state.frame && label === state.label;
       if (mode === state.mode && (mode !== "lock" || sameLock)) return;
@@ -156,10 +163,7 @@ function TargetLockCursor() {
       if (state.label) {
         tag.textContent = state.label;
         root.dataset.tag = "on";
-        // Etiqueta nasce no ponteiro (cards) ou no canto da mira (botões).
-        const [tx, ty] = state.large ? [state.px + 18, state.py + 20] : [springs.tl.x, springs.tl.y - 26];
-        tagSpring.x = tx;
-        tagSpring.y = ty;
+        [tagSpring.x, tagSpring.y] = tagSpot();
         tagSpring.vx = 0;
         tagSpring.vy = 0;
       } else {
@@ -228,10 +232,7 @@ function TargetLockCursor() {
           energy += stepSpring(springs[corner], targets[corner][0], targets[corner][1], dt);
         }
         if (state.label) {
-          const [tx, ty] = state.large
-            ? [state.px + 18, state.py + 20]
-            : [springs.tl.x, springs.tl.y - 26];
-          energy += stepSpring(tagSpring, tx, ty, dt, 0.9);
+          energy += stepSpring(tagSpring, ...tagSpot(), dt, 0.9);
         }
       }
       write();
@@ -272,7 +273,7 @@ function TargetLockCursor() {
         resolveTarget(event.target instanceof Element ? event.target : null);
         snapAll();
         if (state.label) {
-          [tagSpring.x, tagSpring.y] = state.large ? [state.px + 18, state.py + 20] : [springs.tl.x, springs.tl.y - 26];
+          [tagSpring.x, tagSpring.y] = tagSpot();
         }
         write();
       }

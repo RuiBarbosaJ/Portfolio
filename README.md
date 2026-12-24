@@ -1,7 +1,8 @@
 # Rui Barbosa — Portfólio v2 (Sci-Fi Clean · monocromático)
 
 Portfólio comercial de Rui Barbosa: sites, lojas online e sistemas sob medida.
-Next.js 16 + WebGL (metal líquido em GLSL), paleta estrita preto e branco, cursor
+Next.js 16, paleta estrita preto e branco (a exceção é o cartão de perfil do hero, no formato do
+LinkedIn, com banner colorido, um orbe de metal líquido no lugar do sol e o nome em vidro), cursor
 "Target Lock" e configurador de orçamento que gera o briefing direto no WhatsApp.
 
 - **Conteúdo editável:** `src/data/*` (nada de texto ou contato hardcoded em componentes).
@@ -55,10 +56,11 @@ documentado em `src/lib/mailer.ts`.
 
 | Arquivo | Conteúdo |
 |---|---|
-| `src/data/site-config.ts` | nome, títulos/SEO, WhatsApp, e-mail, Instagram, GitHub/LinkedIn, currículo (`resume: null` oculta o link), menu |
-| `src/data/services.ts` | serviços (cards e opções do configurador) |
+| `src/data/site-config.ts` | nome, local, perfil do hero (`profile.tagline` e `profile.photo`: caminho da foto, hoje `/profile/photo.webp`; `null` mostra o monograma "RB"), títulos/SEO, WhatsApp, e-mail, Instagram, GitHub/LinkedIn, currículo (`resume: null` oculta o link), menu (máx. 3 itens; `section` = id da seção que acende o item) |
+| `src/data/services.ts` | serviços (cards e opções do configurador; `goal` = objetivo que o serviço já responde no passo 2) |
 | `src/data/projects.ts` | cases, textos, tags, filtros e capas |
-| `src/data/process.ts` | etapas do processo |
+| `src/data/journey.ts` | trajetória: experiência e formação, **sem datas** (o QA reprova anos) |
+| `src/data/tools.ts` | ferramentas da faixa; o logo de cada uma vem de `public/icons/tools.svg` |
 | `src/data/briefing-options.ts` | opções de objetivo do configurador (passos: serviços → objetivo → seus dados) |
 
 O link do WhatsApp é sempre gerado por `src/lib/whatsapp.ts` no formato
@@ -86,6 +88,40 @@ Para usar prints reais:
 
 As capas aparecem em tons de cinza (`grayscale`) para manter a estética: prints coloridos
 funcionam, mas confira o contraste. Os formatos AVIF/WebP responsivos são gerados pelo `next/image`.
+
+## Foto e banner do perfil
+
+A foto já está configurada: `public/profile/photo.webp` (`profile.photo` em
+`src/data/site-config.ts`), exibida em cores no círculo sobre o banner. Para trocar:
+
+1. Recorte **quadrada**, rosto centralizado, no mínimo **400×400 px**, em `.webp`.
+2. Sobrescreva `public/profile/photo.webp` (mesmo nome: nada muda no código). Em outro formato
+   (ex.: `.jpg`), salve em `public/profile/` e ajuste o caminho em `profile.photo`.
+
+A foto atual tem ~300×300 px (recortada de um print); com o arquivo original ela fica mais nítida.
+Com `photo: null`, o círculo mostra o monograma "RB".
+
+**Banner:** o site serve `src/assets/profile/banner.webp` (3216×804, ~40 KB, URL com hash e
+pré-carregado), rasterizado do vetor `src/assets/profile/banner.svg` (1608×402). O vetor sai de um
+gerador: cores, cristas das ondas, sombras, sol e brilho do céu ficam no dicionário `P` de
+`scripts/banner/build-banner.py`. Para mudar o banner:
+
+```bash
+python3 scripts/banner/build-banner.py src/assets/profile/banner.svg   # gera o vetor
+node --no-warnings scripts/banner/rasterize-banner.mjs                  # vetor + orbe → .webp (Chrome do sistema, Node ≥ 22.18)
+```
+
+O nome em vidro recorta a mesma imagem, então a mudança aparece nos dois. Em telas estreitas o
+banner é cortado (`cover`); a posição horizontal do corte é `--banner-x`, no `.profile-banner` de
+`src/app/globals.css` (vale para o banner, o nome e o orbe). Por que bitmap e não o SVG direto: o
+vetor tem 14 desfoques que o navegador refazia a cada pintura do cartão, e no Safari/iPhone o
+vidro do nome já pesa (filtro SVG na CPU).
+
+**Orbe no lugar do sol:** o `banner.webp` já sai com o orbe parado; com WebGL, a versão animada
+entra por cima, entre dois recortes do próprio banner (`sun-back.webp`, o céu, e `sun-front.webp`, a
+duna), que o mesmo comando gera. Forma, tamanho, giro e cores ficam em
+`src/components/three/shaders.ts` (`orbScene` e `sunset()`). Mudou algo lá? Rode o rasterizador de
+novo: ele usa os mesmos shaders e confere se o orbe parado é igual ao 1º quadro da animação.
 
 ## Deploy
 
@@ -557,23 +593,40 @@ A VPS atual já tem tudo isto. Em outra, escolha **Ubuntu 24.04 LTS** no painel 
 ```bash
 npm run check
 npx next start -p 3100 &                       # servidor de produção
-BASE_URL=http://localhost:3100 npm run qa      # Desktop 1440, Mobile 390, 320px, reduced motion
+BASE_URL=http://localhost:3100 npm run qa      # Desktop 1440, Mobile 390, 320px, telas de apoio, reduced motion, contraste, forced-colors
 ```
 
-A suíte valida console limpo, overflow, headline no primeiro viewport, cursor, configurador,
-link do WhatsApp, fallback da API, drawer, touch targets e 404. Screenshots e `report.json`
+`QA_ONLY=desktop npm run qa` roda só uma parte (`desktop`, `mobile`, `narrow`, `screens`, `reduced`,
+`forced`, `contrast`, separadas por vírgula); dá para rodar em paralelo, um processo por parte.
+Porta 3100 ocupada? Use outra no `next start` e no `BASE_URL`: o QA recusa um servidor local que não
+seja o desta build.
+
+A suíte valida console limpo, overflow, o cartão de perfil do hero (nome em vidro inteiro no
+primeiro viewport, dentro do banner e sem colidir com a foto; foto, tagline, botões, redes, link de
+contato e banner WebP pré-carregado), o orbe de metal líquido (WebGL no desktop e no celular, no
+lugar do sol do banner e em movimento), menu (até 3 itens) e botão principal sempre à vista, inclusive
+com a fonte do aparelho ampliada (130% e 200%, sem texto cortado), a 1ª tela de 11 tamanhos de
+celular, tablet, notebook e Full HD, "Pedir orçamento" caindo nas opções do formulário, trajetória sem
+datas, faixa de ferramentas, cursor, configurador, link do WhatsApp, fallback da API, drawer, touch targets, alto contraste
+(`prefers-contrast` e `forced-colors`), reduced motion e 404. Screenshots e `report.json`
 ficam em `qa-artifacts/`. Protocolo completo: `.claude/skills/cross-device-webgl-qa/SKILL.md`.
 
 ## Performance e acessibilidade
 
-- O metal líquido só carrega no cliente (`ssr: false`), com 3 níveis de qualidade por
-  aparelho, DPR adaptativo, pausa fora da tela ou com a aba oculta e fallback CSS se o WebGL
-  falhar ou não existir. Nunca há tela preta.
-- `prefers-reduced-motion`: sem WebGL, sem cursor customizado, sem rolagem suave e animações
-  instantâneas.
+- Orbe de metal líquido (WebGL) no lugar do sol do banner: o three é carregado sob demanda
+  (`dynamic`, sem SSR) e pausa fora da tela e com a aba oculta. Sem WebGL, com erro, com o contexto
+  perdido ou em aparelho fraco, fica o orbe parado que já vem no banner, no mesmo lugar e sem salto
+  (`?tier=low` na URL força esse modo).
+- Cartão do hero: banner em WebP com hash (cache imutável) e pré-carregado; o vidro do nome é um
+  filtro SVG, sem JavaScript, com área mínima (a caixa do h1) para pesar pouco no Safari/iPhone.
+- `prefers-reduced-motion`: sem cursor customizado, sem rolagem suave, sem WebGL (orbe parado do
+  banner) e animações instantâneas.
 - Cursor customizado só com mouse/trackpad. Em touch fica o comportamento nativo.
-- Alvos de toque ≥ 44×44 px, `lang="pt-BR"`, foco visível, menu e dialogs fecham com Esc.
-- axe sem violações de WCAG 2.2 AA (320 → 1440 px, menu, drawer e os 3 passos do
+- Alvos de toque ≥ 44×44 px, `lang="pt-BR"`, foco visível, menu sempre à vista, dialogs fecham com Esc.
+- O nome do hero é texto real. Com `prefers-contrast: more` ou `prefers-reduced-transparency:
+  reduce`, o vidro vira branco sólido sobre o banner escurecido; em `forced-colors`, sem banner e
+  sem vidro.
+- axe sem violações de WCAG 2.2 AA (320 → 1920 px, drawer e os 3 passos do
   configurador); foco nunca se perde no configurador; resultado do envio anunciado para
   leitores de tela; texto ampliado (200%) e espaçamento de texto aumentado sem cortes;
   modo de alto contraste do sistema (`forced-colors`) com estados visíveis.
@@ -583,3 +636,6 @@ ficam em `qa-artifacts/`. Protocolo completo: `.claude/skills/cross-device-webgl
 Fontes Syne, Inter e Geist Mono: SIL Open Font License 1.1. No site, elas são carregadas via
 `next/font/google`. Os arquivos usados nas imagens OG estão em `src/assets/fonts/`
 (`LICENSES.txt`).
+
+Logos das ferramentas (`public/icons/tools.svg`): traçados do [Simple Icons](https://simpleicons.org),
+licença CC0 1.0. As marcas pertencem aos respectivos donos e só identificam as ferramentas.

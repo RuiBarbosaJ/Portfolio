@@ -1,185 +1,242 @@
+import Image from "next/image";
 import { Fragment, type CSSProperties } from "react";
-import { HeroDeck } from "@/components/sections/hero-deck";
-import { HeroVisual } from "@/components/three/hero-visual";
-import { LocalTime } from "@/components/ui/local-time";
+import { preload } from "react-dom";
+import banner from "@/assets/profile/banner.webp";
+import { HeroSocial } from "@/components/sections/hero-social";
+import { BannerOrb } from "@/components/three/banner-orb";
+import { NewTabHint } from "@/components/ui/new-tab-hint";
 import { siteConfig } from "@/data/site-config";
-import { cn } from "@/lib/cn";
-
-const HEADLINE = "Seu site não deveria parecer com o de todo mundo.";
+import { whatsappUrl } from "@/lib/whatsapp";
 
 /**
- * Headline em "escada": linhas deslocadas (md+) / alternadas (mobile).
- * A última linha ganha ecos em contorno — os "clones" de que o site foge.
+ * Nome em vidro (no estilo "Liquid Glass" do iOS 26). O h1 recorta o próprio banner no
+ * desenho das letras (background-clip: text) e este filtro transforma o recorte em vidro:
+ *  1. lente: o alfa da letra, encolhido e suavizado, vira um relevo; a inclinação dele desloca
+ *     o banner perto das bordas (refração) e o miolo continua fiel ao fundo;
+ *  2. luz: a mesma inclinação acende as bordas viradas para cima/esquerda (volume);
+ *  3. aro fino, mais forte do lado da luz;
+ *  4. halo escuro e suave por fora da letra: separa o vidro das faixas claras do banner
+ *     (contraste ≥ 3:1 de texto grande, WCAG 1.4.3: medido em 100% da borda de 320 a 1920px,
+ *     inclusive celular deitado) e dá profundidade.
+ * Medidas em px de CSS, proporcionais a um corpo de letra de referência (`em`); o CSS escolhe
+ * a escala pela largura do cartão (@container profile).
+ * Custo: a área do filtro é a caixa do h1 (= banner), sem folga; nada de saturate/backlight.
  */
-const LINES: ReadonlyArray<{ words: readonly string[]; className: string; echo?: boolean }> = [
-  { words: ["Seu", "site", "não"], className: "" },
-  { words: ["deveria", "parecer"], className: "self-end md:self-start md:ml-[1.1em]" },
-  { words: ["com", "o", "de"], className: "" },
-  { words: ["todo", "mundo."], className: "self-end md:self-start md:ml-[2.2em]", echo: true },
-];
+const GLASS_FILTERS = [
+  { id: "glass-sm", em: 44 },
+  { id: "glass-md", em: 68 },
+  { id: "glass-lg", em: 100 },
+] as const;
 
-/** Ordem de pintura: do clone mais distante (3) ao mais próximo (1). */
-const ECHOES = [3, 2, 1] as const;
-/** Deslocamento (em) de cada clone: rastro que desacelera, com sobreposição. */
-const ECHO_OFFSET: Record<(typeof ECHOES)[number], number> = { 1: 0.06, 2: 0.13, 3: 0.22 };
-
-/** Quebra só entre itens ("SITES · LOJAS ONLINE ·" / "SISTEMAS SOB MEDIDA"). */
-const MICRO_LABEL = ["SITES", "LOJAS ONLINE", "SISTEMAS SOB MEDIDA"] as const;
-
-const SUBHEADLINE =
-  "Projeto e desenvolvo sites, lojas online e sistemas sob medida. Estética precisa, performance real em qualquer tela e estrutura pensada para transformar visita em cliente.";
-
-function delay(seconds: number): CSSProperties {
-  return { "--d": `${seconds}s` } as CSSProperties;
-}
-
-/** Filtros dos ecos: contorno 1px (dilatação − forma) com miolo preto. */
-function EchoFilters() {
+function GlassFilters() {
   return (
-    <svg aria-hidden="true" width="0" height="0" className="absolute">
-      {ECHOES.map((echo) => (
-        <filter key={echo} id={`rb-echo-${echo}`} x="-2%" y="-10%" width="104%" height="120%" colorInterpolationFilters="sRGB">
-          <feMorphology in="SourceAlpha" operator="dilate" radius="1" result="dilated" />
-          <feFlood floodColor="#ffffff" floodOpacity={0.62 - echo * 0.14} result="ink" />
-          <feComposite in="ink" in2="dilated" operator="in" result="rim" />
-          <feFlood floodColor="#000000" result="void" />
-          <feComposite in="void" in2="SourceAlpha" operator="in" result="core" />
-          <feMerge>
-            <feMergeNode in="rim" />
-            <feMergeNode in="core" />
-          </feMerge>
-        </filter>
-      ))}
+    <svg aria-hidden="true" focusable="false" className="pointer-events-none absolute size-0 overflow-hidden">
+      <defs>
+        {GLASS_FILTERS.map(({ id, em }) => {
+          const px = (k: number, min = 0) => Math.max(min, Math.round(k * em * 100) / 100);
+          const core = px(0.02);
+          const bevel = px(0.04);
+          const lens = px(0.2);
+          const rim = px(0.0125, 1);
+          // O halo mede-se em px (o contraste é lido a 1–3px da letra), não em em: ≥ 3px sempre.
+          const haloGrow = px(0.03, 3);
+          const haloBlur = px(0.025, 2);
+          return (
+            <filter key={id} id={id} x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+              {/* 1. lente: relevo → inclinação (0,5 = plano) → deslocamento do banner */}
+              <feMorphology in="SourceAlpha" operator="erode" radius={core} result="core" />
+              <feGaussianBlur in="core" stdDeviation={bevel} result="bevel" />
+              <feOffset in="bevel" dx={-bevel} result="toLeft" />
+              <feOffset in="bevel" dx={bevel} result="toRight" />
+              <feOffset in="bevel" dy={-bevel} result="toTop" />
+              <feOffset in="bevel" dy={bevel} result="toBottom" />
+              <feComposite in="toLeft" in2="toRight" operator="arithmetic" k2={0.5} k3={-0.5} k4={0.5} result="slopeX" />
+              <feComposite in="toTop" in2="toBottom" operator="arithmetic" k2={0.5} k3={-0.5} k4={0.5} result="slopeY" />
+              <feColorMatrix in="slopeX" type="matrix" values="0 0 0 1 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0 1" result="mapX" />
+              <feColorMatrix in="slopeY" type="matrix" values="0 0 0 0 0  0 0 0 1 0  0 0 0 0 0  0 0 0 0 1" result="mapY" />
+              <feComposite in="mapX" in2="mapY" operator="arithmetic" k2={1} k3={1} result="lensMap" />
+              <feDisplacementMap in="SourceGraphic" in2="lensMap" scale={lens} xChannelSelector="R" yChannelSelector="G" result="bent" />
+              <feComposite in="bent" in2="SourceAlpha" operator="in" result="body" />
+              <feComponentTransfer in="body" result="glass">
+                <feFuncR type="linear" slope={1} intercept={0.03} />
+                <feFuncG type="linear" slope={1} intercept={0.03} />
+                <feFuncB type="linear" slope={1} intercept={0.03} />
+              </feComponentTransfer>
+              {/* 2. luz (cima/esquerda), com gama para não lavar a letra */}
+              <feComposite in="slopeX" in2="slopeY" operator="arithmetic" k2={2} k3={2} k4={-2} result="keyLinear" />
+              <feComponentTransfer in="keyLinear" result="key">
+                <feFuncA type="gamma" amplitude={0.7} exponent={2.2} offset={0} />
+              </feComponentTransfer>
+              <feFlood floodColor="#ffffff" result="white" />
+              <feComposite in="white" in2="key" operator="in" result="keyWhite" />
+              <feComposite in="keyWhite" in2="SourceAlpha" operator="in" result="light" />
+              {/* 3. aro: 50% de base + 50% conforme a luz */}
+              <feMorphology in="SourceAlpha" operator="erode" radius={rim} result="inset" />
+              <feComposite in="SourceAlpha" in2="inset" operator="out" result="rimShape" />
+              <feComposite in="rimShape" in2="key" operator="arithmetic" k1={0.5} k2={0.5} result="rimAlpha" />
+              <feComposite in="white" in2="rimAlpha" operator="in" result="rim" />
+              {/* 4. halo escuro por fora da letra, centrado (deslocado, ele faltava na borda de
+                  cima, que é a que encosta no céu claro) */}
+              <feMorphology in="SourceAlpha" operator="dilate" radius={haloGrow} result="grown" />
+              <feGaussianBlur in="grown" stdDeviation={haloBlur} result="haloSoft" />
+              <feComposite in="haloSoft" in2="SourceAlpha" operator="out" result="haloShape" />
+              <feFlood floodColor="#05070d" floodOpacity={0.72} />
+              <feComposite in2="haloShape" operator="in" result="halo" />
+              <feMerge>
+                <feMergeNode in="halo" />
+                <feMergeNode in="glass" />
+                <feMergeNode in="light" />
+                <feMergeNode in="rim" />
+              </feMerge>
+            </filter>
+          );
+        })}
+      </defs>
     </svg>
   );
 }
 
-/** Moldura de visor (cantos + HUD) — mesma linguagem da mira do cursor. */
-function Viewfinder() {
-  const corner = "absolute size-5 border-white/45 md:size-7";
+/** Bio em 1ª pessoa, curta e pessoal (texto do Rui, dez/2026). Sem datas, sem pitch. */
+function Bio() {
   return (
-    <div
-      aria-hidden="true"
-      className="hero-fade pointer-events-none absolute inset-x-3 bottom-3 top-[5.25rem] sm:inset-x-5 sm:bottom-5 md:top-[6rem]"
-      style={delay(0.4)}
-    >
-      <span className={cn(corner, "left-0 top-0 border-l border-t")} />
-      <span className={cn(corner, "right-0 top-0 border-r border-t")} />
-      <span className={cn(corner, "bottom-0 left-0 border-b border-l")} />
-      <span className={cn(corner, "bottom-0 right-0 border-b border-r")} />
+    <>
+      Programo desde os 16 anos. Hoje faço desenvolvimento e design acelerados por IA, crio agentes de
+      IA e também atendo alguns nichos locais. No momento, estou construindo um sistema para
+      lanchonetes, restaurantes e afins: pedidos pelo celular e painel de controle na mão do dono.
+    </>
+  );
+}
 
-      {/* Celular deitado (≤ 30rem de altura): o HUD cobriria o micro label → some. */}
-      <div className="label-mono text-legible absolute inset-x-6 top-5 hidden justify-between text-subtle md:inset-x-10 md:top-6 md:flex [@media(max-height:30rem)]:hidden!">
-        <p className="flex flex-col gap-2">
-          <span>RB/26 — Portfólio</span>
-          {/* Telas baixas (notebooks 768–864px): a headline sobe até o HUD → só 1 linha. */}
-          <span className="short:hidden">{siteConfig.location.coordinates}</span>
-        </p>
-        <p className="flex flex-col items-end gap-2">
-          <span>{siteConfig.location.label}</span>
-          <span className="short:hidden">
-            <LocalTime /> BRT
-          </span>
-        </p>
-      </div>
+/** "Dev · AI Eng": partes em inglês com lang="en". */
+function Tagline() {
+  return (
+    <>
+      {siteConfig.profile.tagline.map((part, index) => (
+        <Fragment key={part.text}>
+          {/* Espaços de verdade em volta do "·" (oculto do leitor de tela): sem eles o texto
+              acessível e o copiar/colar viram "DevAI Eng". */}
+          {index > 0 && (
+            <>
+              {" "}
+              <span aria-hidden="true" className="mx-0.5 text-subtle">
+                ·
+              </span>{" "}
+            </>
+          )}
+          <span lang={part.lang}>{part.text}</span>
+        </Fragment>
+      ))}
+    </>
+  );
+}
+
+/** Foto redonda sobre a borda do banner (como no LinkedIn); sem foto, monograma. */
+function ProfilePhoto() {
+  const { photo } = siteConfig.profile;
+  return (
+    <div className="profile-photo">
+      {photo ? (
+        <Image
+          src={photo}
+          alt={`Foto de ${siteConfig.name}`}
+          fill
+          sizes="(min-width: 36rem) 10rem, 6.5rem"
+          loading="eager"
+          className="object-cover"
+        />
+      ) : (
+        <span aria-hidden="true" className="font-display text-[1.75rem] font-bold tracking-[-0.03em] md:text-[2.25rem]">
+          {siteConfig.monogram}
+        </span>
+      )}
     </div>
   );
 }
 
+/**
+ * Hero: cartão de perfil no formato do LinkedIn (pedido do Rui), na largura toda do conteúdo.
+ * O banner traz a paisagem da capa dele, com o orbe de metal líquido no lugar do sol, e o nome em
+ * vidro por cima; a foto fica sobre a borda e, abaixo, cargo, local, ações e uma bio curta.
+ * Pessoal, não pitch.
+ */
 export function Hero() {
-  let wordIndex = 0;
+  // Banner em bitmap com hash (cache imutável) e pedido cedo: é fundo em CSS (o navegador só o
+  // acharia depois do CSS) e a 1ª pintura do cartão já sai com ele, sem repintar o vidro.
+  // Em forced-colors o cartão fica sem banner: lá o preload só gastaria banda (e o Chrome avisa
+  // no console que o recurso não foi usado).
+  preload(banner.src, { as: "image", fetchPriority: "high", media: "(forced-colors: none)" });
+
+  const cardStyle = { "--d": "0s", "--banner-img": `url(${banner.src})` } as CSSProperties;
 
   return (
     <section
       id="top"
       aria-labelledby="hero-title"
-      className="relative isolate flex min-h-[100svh] flex-col overflow-hidden"
+      className="hero relative isolate overflow-hidden pb-8 pt-20 md:pb-16 md:pt-24"
     >
-      <HeroVisual />
+      <GlassFilters />
 
-      {/* Scrim P&B: garante leitura do texto sobre o metal em qualquer tela */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_top,#000_0%,rgb(0_0_0/0.9)_34%,rgb(0_0_0/0.6)_54%,rgb(0_0_0/0.26)_68%,transparent_84%)] wide:bg-[linear-gradient(to_right,#000_0%,rgb(0_0_0/0.82)_30%,rgb(0_0_0/0.45)_56%,transparent_78%)]"
-      />
-      <div aria-hidden="true" className="bg-grid pointer-events-none absolute inset-0 -z-20 opacity-50" />
+      <div className="container-x">
+        <div className="profile-card hero-fade" style={cardStyle}>
+          <div className="profile-banner">
+            <BannerOrb />
+            <h1 id="hero-title" className="glass-name">
+              {siteConfig.name}
+            </h1>
+          </div>
 
-      <Viewfinder />
-      <EchoFilters />
+          <div className="profile-body">
+            <ProfilePhoto />
 
-      <div className="container-x relative flex flex-1 flex-col justify-end pb-[clamp(2.25rem,6vh,4.5rem)] pt-32 lg:static lg:pl-[6.5rem]">
-        {/* Mobile/tablet: horizontal acima da headline. Desktop: vertical na borda do visor. */}
-        <p
-          className="hero-fade label-mono text-legible flex items-center gap-3 text-fg lg:absolute lg:text-muted lg:left-12 lg:top-1/2 lg:-translate-y-1/2 lg:rotate-180 lg:whitespace-nowrap lg:[writing-mode:vertical-rl]"
-          style={delay(0)}
-        >
-          <span aria-hidden="true" className="h-px w-8 shrink-0 bg-line-strong lg:h-8 lg:w-px" />
-          <span>
-            {MICRO_LABEL.map((item, index) => (
-              <Fragment key={item}>
-                <span className="whitespace-nowrap">
-                  {item}
-                  {index < MICRO_LABEL.length - 1 ? " ·" : ""}
+            <div className="profile-info">
+              <p className="text-[1.125rem] font-medium leading-snug text-fg md:text-[1.25rem]">
+                <Tagline />
+              </p>
+              {/* Flex: os espaços entre os itens não aparecem, mas separam o texto acessível */}
+              <p className="profile-meta mt-1 leading-relaxed text-muted">
+                <span>{siteConfig.location.label}</span>{" "}
+                <span aria-hidden="true" className="profile-meta-dot mx-2 text-subtle">
+                  ·
+                </span>{" "}
+                <a href="#contato-direto" className="bio-link inline-flex min-h-11 items-center">
+                  Informações de contato
+                </a>
+              </p>
+
+            </div>
+
+            <div className="profile-actions">
+              <a href="#orcamento" data-cursor="ORÇAMENTO" className="pill pill-solid">
+                <span aria-hidden="true" className="relative inline-flex size-2">
+                  <span className="absolute inset-0 animate-pulse-dot rounded-full bg-black" />
+                  <span className="relative size-2 rounded-full bg-black" />
                 </span>
-                {index < MICRO_LABEL.length - 1 ? " " : null}
-              </Fragment>
-            ))}
-          </span>
-        </p>
-
-        <h1
-          id="hero-title"
-          aria-label={HEADLINE}
-          className="text-display mt-6 flex flex-col text-[max(2rem,min(calc((100vw-2.5rem)/8.6),3.6rem))] leading-[0.9] md:text-[min(calc((100vw-5rem)/9.6),13.5svh,7.6rem)] lg:mt-0 lg:text-[min(calc((100vw-11.5rem)/9.6),13.5svh,7.6rem)]"
-        >
-          {LINES.map((line) => {
-            const text = line.words.join(" ");
-            return (
-              <span
-                key={text}
-                aria-hidden="true"
-                className={cn("relative isolate block w-fit", line.className)}
+                Disponível para projetos
+                <span className="sr-only"> — pedir orçamento</span>
+              </a>
+              <a
+                href={whatsappUrl()}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-cursor="WHATSAPP"
+                className="pill pill-outline"
               >
-                {line.echo &&
-                  ECHOES.map((echo) => (
-                    <span
-                      key={echo}
-                      className="hero-echo"
-                      style={{ "--e": echo, "--o": ECHO_OFFSET[echo], filter: `url(#rb-echo-${echo})` } as CSSProperties}
-                    >
-                      {text}
-                    </span>
-                  ))}
-                {line.words.map((word, index) => (
-                  <Fragment key={word}>
-                    <span className="hero-line">
-                      <span className="hero-word" style={{ "--i": wordIndex++ } as CSSProperties}>
-                        {word}
-                      </span>
-                    </span>
-                    {index < line.words.length - 1 ? " " : null}
-                  </Fragment>
-                ))}
-                {line.echo && (
-                  <span className="hero-note hero-fade" style={delay(1.15)}>
-                    <span className="label-mono text-legible text-subtle">CTRL+C · CTRL+V</span>
-                    <span className="h-px w-8 bg-line-strong" />
-                  </span>
-                )}
-              </span>
-            );
-          })}
-        </h1>
+                {/* Curto no cartão estreito: deixa as redes na mesma linha */}
+                <span className="@[32rem]/profile:hidden">Mensagem</span>
+                <span className="hidden @[32rem]/profile:inline">Enviar mensagem</span>
+                <span className="sr-only"> pelo WhatsApp</span>
+                <NewTabHint />
+              </a>
+              <HeroSocial />
+            </div>
 
-        <p
-          className="hero-fade mt-9 max-w-xl text-pretty text-[1.0625rem] leading-relaxed text-muted md:mt-12 md:text-lg"
-          style={delay(0.35)}
-        >
-          {SUBHEADLINE}
-        </p>
-
-        {/* Ações acopladas à base do visor (painel de teclas, não botões soltos) */}
-        <HeroDeck className="hero-fade mt-8 md:mt-10" style={delay(0.5)} />
+            <div className="profile-bio">
+              <p className="max-w-3xl text-pretty">
+                <Bio />
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );

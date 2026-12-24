@@ -1,15 +1,39 @@
 /**
- * Liquid Metal — shaders monocromáticos.
+ * Orbe de metal líquido do banner do hero: ocupa o lugar do sol, nas cores da paisagem.
  *
  * Vertex: esfera unitária deslocada por Simplex 3D com domain warping.
  *   Normais recalculadas por diferenças finitas (3 amostras) → sombreamento
  *   liso sem precisar de atributo `normal`.
- * Fragment: "estúdio" cromado procedural em P&B (softboxes, horizonte,
- *   faixas laterais) + Fresnel + especular Blinn-Phong. Sem texturas,
- *   sem loops, sem pós-processamento. Saída estritamente em escala de cinza.
+ * Fragment: "estúdio" cromado procedural (softboxes, horizonte, faixas laterais) + Fresnel +
+ *   especular Blinn-Phong, calculado em luminância e convertido na paleta do banner por
+ *   `sunset()`. Sem texturas, sem loops, sem pós-processamento.
  *
- * `#define HIGH_QUALITY` (Tier High) adiciona 1 oitava de detalhe.
+ * Este arquivo não importa nada de propósito: scripts/banner/rasterize-banner.mjs o lê direto no
+ * Node para assar o quadro parado do orbe no banner.webp.
  */
+
+/**
+ * Cena do orbe, a mesma ao vivo (liquid-metal-canvas.tsx) e no quadro parado do banner.webp.
+ * Mudou algo aqui ou nos shaders? Rode `node scripts/banner/rasterize-banner.mjs`: sem isso, a
+ * troca do quadro parado pela animação dá um salto.
+ */
+export const orbScene = {
+  /**
+   * Subdivisões da icosfera (~73k vértices por quadro). `detail + 1` não pode ser múltiplo de 3:
+   * aí um vértice cai na diagonal (1,1,1), onde o simplex empata e a normal quebra em t = 0.
+   */
+  detail: 34,
+  camera: { fov: 32, distance: 6 },
+  /** Raio base ÷ lado do palco. Com a deformação, a silhueta média fica do tamanho do sol. */
+  scale: 0.336,
+  /** Deformação: mais que isso, as ondulações saem do aro do sol. */
+  amplitude: 0.2,
+  frequency: 0.95,
+  /** Giro contínuo (rad/s). */
+  spin: { x: 0.04, y: 0.11 },
+  /** A animação parte deste instante, que é o quadro parado do banner (redondo e bem iluminado). */
+  startTime: 39,
+} as const;
 
 // Simplex noise 3D — Ian McEwan, Ashima Arts / Stefan Gustavson (MIT).
 const simplexNoise = /* glsl */ `
@@ -84,7 +108,6 @@ uniform float uTime;
 uniform float uAmplitude;
 uniform float uFrequency;
 uniform float uScroll;
-uniform float uIntro;
 uniform vec3 uPointerDir;
 uniform float uPointerStrength;
 
@@ -102,11 +125,9 @@ float displace(vec3 p) {
   // Domain warp: deixa o movimento "líquido" em vez de ondulado.
   float warp = snoise(p * freq * 0.55 + vec3(0.0, t * 0.8, t * 0.6));
   float n = snoise(p * freq + warp * 0.6 + vec3(t, -t * 0.5, 0.0));
-  #ifdef HIGH_QUALITY
-    n += 0.13 * snoise(p * freq * 1.85 - vec3(0.0, t * 1.2, t * 0.3));
-  #endif
+  n += 0.13 * snoise(p * freq * 1.85 - vec3(0.0, t * 1.2, t * 0.3));
 
-  float amplitude = uAmplitude + uScroll * 0.16 + (1.0 - uIntro) * 0.22;
+  float amplitude = uAmplitude + uScroll * 0.16;
 
   // Bojo magnético na direção do ponteiro (calculado em world space).
   vec3 dirW = normalize(mat3(modelMatrix) * p);
@@ -155,7 +176,24 @@ varying vec3 vPosW;
 varying float vDisp;
 varying float vObjY;
 
-// Estúdio cromado procedural (escala de cinza).
+// Paleta do banner (scripts/banner/build-banner.py), em sRGB: o metal reflete a paisagem.
+const vec3 NAVY = vec3(0.145, 0.220, 0.420);
+const vec3 EARTH = vec3(0.588, 0.259, 0.149);
+const vec3 TERRACOTTA = vec3(0.796, 0.404, 0.251);
+const vec3 CORAL = vec3(0.925, 0.584, 0.427);
+const vec3 PEACH = vec3(0.976, 0.784, 0.635);
+const vec3 CREAM = vec3(1.0, 0.969, 0.929);
+
+// Luminância do cromado → cor. depth: quanto o reflexo aponta para baixo (ondas azuis).
+vec3 sunset(float c, float depth) {
+  vec3 color = mix(EARTH, NAVY, depth);
+  color = mix(color, TERRACOTTA, smoothstep(0.02, 0.12, c));
+  color = mix(color, CORAL, smoothstep(0.09, 0.30, c));
+  color = mix(color, PEACH, smoothstep(0.28, 0.58, c));
+  return mix(color, CREAM, smoothstep(0.55, 0.95, c));
+}
+
+// Estúdio cromado procedural (luminância).
 float studio(vec3 r) {
   float y = r.y;
   float a = atan(r.x, r.z) + uTime * 0.045 + uPointerDir.x * uPointerStrength * 0.35;
@@ -193,12 +231,13 @@ void main() {
   // Roll-off suave dos brancos (cromado sem estourar).
   c = c / (1.0 + c * 0.28);
 
-  // Silhueta funde no preto da página: sem serrilhado visível mesmo sem MSAA.
+  // Borda mais escura: recorta o orbe do céu claro do banner.
   c *= smoothstep(0.0, 0.12, NdV);
 
   // Dither anti-banding.
   float dither = (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
 
-  gl_FragColor = vec4(vec3(c + dither), 1.0);
+  float depth = 0.85 * smoothstep(-0.28, -0.92, R.y);
+  gl_FragColor = vec4(sunset(clamp(c, 0.0, 1.0), depth) + dither, 1.0);
 }
 `;
