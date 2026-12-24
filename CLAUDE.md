@@ -260,6 +260,9 @@ segue `null`: o PDF do currículo lista as datas.
 
 ## Armadilhas conhecidas (já custaram bugs)
 
+- Otimizador de imagens da Vercel: com a cota esgotada, `/_next/image` responde **402** e a imagem some só em
+  produção (aconteceu com a foto do perfil). Imagem pequena e já em WebP usa `unoptimized`; as capas de projeto
+  (`project-cover.tsx`) ainda passam por ele, então confira na produção ao pôr a primeira `coverImage`.
 - `cn()` (`src/lib/cn.ts`) **não faz merge** de classes Tailwind: `inline-flex` + `hidden` →
   vence a ordem do CSS. Em `<Magnetic>`, passar `className` substitui o default `inline-flex`
   (inclua a classe de display você mesmo).
