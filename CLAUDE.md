@@ -53,7 +53,7 @@ src/
     services.ts      serviços (cards + configurador)
     projects.ts      cases + capas (coverImage) + filtros
     process.ts       etapas do processo
-    briefing-options.ts  opções de prazo/investimento do configurador
+    briefing-options.ts  opções de objetivo do configurador (3 passos: serviços, objetivo, dados)
   components/
     layout/       header, footer
     sections/     hero, marquee, services, process, contact, site-blueprint…
@@ -79,7 +79,7 @@ em componentes). Microcopy de uma seção pode ficar como constante no topo do p
 - Foco: âncoras internas movem o foco para a seção (`AnchorFocus` em `providers/`), menu e
   drawer prendem o foco e fecham com Esc, `:focus-visible` sempre visível. O foco **nunca** pode
   cair no `<body>`: botão que some ou trava usa `aria-disabled` + guarda no handler (não `disabled`),
-  o passo 4 do configurador foca o Nome, o resultado do envio fica numa região `role="status"`
+  o último passo do configurador (Seus dados) foca o Nome, o resultado do envio fica numa região `role="status"`
   sempre montada, o drawer abre focando o título e "Quero um projeto assim" foca o configurador.
 - Movimento contínuo (faixa, pulsos, miras, metal): **sem** tecla "Pausar animações" — removida
   a pedido do Rui (dez/2026); não recriar sem ele pedir. Só `prefers-reduced-motion` para tudo.

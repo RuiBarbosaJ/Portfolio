@@ -1,4 +1,4 @@
-import { budgetOptions, deadlineOptions, goalOptions, labelOf, type BudgetId, type DeadlineId, type GoalId } from "@/data/briefing-options";
+import { goalOptions, labelOf, type GoalId } from "@/data/briefing-options";
 import { getService, type ServiceId } from "@/data/services";
 
 /**
@@ -8,8 +8,13 @@ import { getService, type ServiceId } from "@/data/services";
  * e reutilizam exatamente estas constantes/mensagens.
  */
 
-/** Passos do configurador de orçamento (também citado no hero: "briefing em N passos"). */
-export const CONFIGURATOR_STEPS = 4;
+/**
+ * Passos do configurador de orçamento — fonte única: o contador "Passo 0X / 0Y",
+ * a barra de etapas e a legenda do hero ("briefing em N passos") derivam daqui.
+ * Mudou a quantidade? Revise também a intro da seção Contato (escrita por extenso).
+ */
+export const CONFIGURATOR_STEP_LABELS = ["Serviços", "Objetivo", "Seus dados"] as const;
+export const CONFIGURATOR_STEPS = CONFIGURATOR_STEP_LABELS.length;
 
 export const NAME_MIN = 2;
 export const NAME_MAX = 80;
@@ -27,8 +32,6 @@ export const briefingMessages = {
 export interface Briefing {
   services: ServiceId[];
   goal: GoalId | null;
-  deadline: DeadlineId | null;
-  budget: BudgetId | null;
   name: string;
   company: string;
   contact: string;
@@ -87,8 +90,6 @@ export function formatBriefing(briefing: Briefing, variant: "whatsapp" | "plain"
     briefing.contact ? `• Contato para retorno: ${briefing.contact}` : null,
     `• Serviços: ${serviceLabels(briefing.services)}`,
     `• Objetivo: ${labelOf(goalOptions, briefing.goal) ?? "A definir"}`,
-    `• Prazo: ${labelOf(deadlineOptions, briefing.deadline) ?? "A definir"}`,
-    `• Investimento: ${labelOf(budgetOptions, briefing.budget) ?? "A definir"}`,
     briefing.summary ? "" : null,
     briefing.summary ? b("Resumo") : null,
     briefing.summary ? briefing.summary : null,

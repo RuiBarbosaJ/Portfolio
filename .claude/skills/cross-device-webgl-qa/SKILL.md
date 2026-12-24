@@ -21,7 +21,7 @@ BASE_URL=http://localhost:3100 npm run qa       # 3. suíte completa → ./qa-ar
 ```
 
 4. Abra e **olhe** os PNGs de `qa-artifacts/`: `desktop-01-hero`, `desktop-01b-cursor-lock`,
-   `mobile-01-hero`, `mobile-10-menu-mobile`, `narrow-01-hero`, `*-07-configurador-passo4`,
+   `mobile-01-hero`, `mobile-10-menu-mobile`, `narrow-01-hero`, `*-07-configurador-dados`,
    `*-09-case-drawer`, `*-11-404`. A suíte pega regressões funcionais; o olho pega as de composição.
 5. Encerre o servidor do passo 2 antes de reportar o resultado.
 
@@ -31,8 +31,8 @@ BASE_URL=http://localhost:3100 npm run qa       # 3. suíte completa → ./qa-ar
 |---|---|
 | Desktop 1440×900 (`?tier=high`) | WebGL ativo, `lang=pt-BR`, Lenis ativo, cursor na top layer, trava no CTA com etiqueta, cursor visível sobre `<dialog>` modal |
 | Mobile 390×844 touch (`?tier=medium`) | WebGL tier medium, Lenis desligado, cursor **não** montado, menu fullscreen 100dvh, conteúdo `inert` com menu aberto |
-| Ambos | headline inteira no 1º viewport, zero overflow horizontal (com lista dos elementos culpados), serviço ↔ configurador sincronizados, chips respondem ao toque, link `https://wa.me/5599991722391?text=…` com o briefing, overflow no passo 4, `/api/contact` → 200 `EMAIL_NOT_CONFIGURED` + fallback com WhatsApp em destaque, drawer abre e fecha com Esc, filtro de projetos, touch targets ≥ 44×44, 404 com status 404, console limpo (0 erros, 0 avisos, 0 hidratação) |
-| Estreito 320×640 | zero overflow na home e no passo 4 do configurador |
+| Ambos | headline inteira no 1º viewport, zero overflow horizontal (com lista dos elementos culpados), serviço ↔ configurador sincronizados, chips respondem ao toque, link `https://wa.me/5599991722391?text=…` com o briefing (sem prazo/investimento), foco no Nome e overflow no último passo, `/api/contact` → 200 `EMAIL_NOT_CONFIGURED` + fallback com WhatsApp em destaque, drawer abre e fecha com Esc, filtro de projetos, touch targets ≥ 44×44, 404 com status 404, console limpo (0 erros, 0 avisos, 0 hidratação) |
+| Estreito 320×640 | zero overflow na home e no último passo do configurador |
 | Reduced motion | fallback CSS, zero WebGL, preloader oculto, console limpo |
 
 A suíte termina com código 1 se qualquer check falhar. O relatório fica em `qa-artifacts/report.json`.

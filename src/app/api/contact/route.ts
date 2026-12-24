@@ -17,7 +17,7 @@ import { clientIp, rateLimit } from "@/lib/rate-limit";
  */
 
 const MAX_BODY_CHARS = 12_000;
-/** Humanos levam mais que isso para preencher 4 passos; bots não. */
+/** Humanos levam mais que isso para preencher o configurador; bots não. */
 const MIN_FILL_MS = 2_500;
 
 export type ContactResponseCode =

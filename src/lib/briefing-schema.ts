@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { budgetIds, deadlineIds, goalIds } from "@/data/briefing-options";
+import { goalIds } from "@/data/briefing-options";
 import { serviceIds, type ServiceId } from "@/data/services";
 import {
   COMPANY_MAX,
@@ -24,8 +24,6 @@ const serviceIdTuple = serviceIds as [ServiceId, ...ServiceId[]];
 export const briefingSchema = z.object({
   services: z.array(z.enum(serviceIdTuple)).max(serviceIds.length).default([]),
   goal: z.enum(goalIds).nullable().default(null),
-  deadline: z.enum(deadlineIds).nullable().default(null),
-  budget: z.enum(budgetIds).nullable().default(null),
   name: z.string().trim().min(NAME_MIN, briefingMessages.nameMin).max(NAME_MAX, briefingMessages.nameMax),
   company: z.string().trim().max(COMPANY_MAX, briefingMessages.max(COMPANY_MAX)).default(""),
   contact: z.string().trim().max(CONTACT_MAX, briefingMessages.max(CONTACT_MAX)).default(""),

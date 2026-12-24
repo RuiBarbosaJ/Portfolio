@@ -54,7 +54,7 @@ Preto absoluto, linhas finas, rótulos em mono, tipografia enorme e um único ef
 - Numeração e rótulos mono ("01 — Serviços") dão ritmo editorial.
 - **Ações = instrumento, não botões soltos**: no hero, as CTAs são um painel de teclas
   acoplado à base do visor (`hero-deck.tsx`): legenda útil em cima (nº de cases, telefone,
-  "briefing em 4 passos"), ação embaixo, hairlines entre teclas e a tecla principal branca
+  "briefing em 3 passos"), ação embaixo, hairlines entre teclas e a tecla principal branca
   com a mira por dentro. Reaproveite essa linguagem antes de criar um grupo de botões novo.
 - **Estados ligados = tecla acesa**: toggles (`aria-pressed`) acendem em branco com texto
   preto, como os filtros de projetos (`projects-section.tsx`). Nunca sinalize

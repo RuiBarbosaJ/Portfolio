@@ -5,9 +5,10 @@ import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { WhatsAppIcon } from "@/components/icons/brand-icons";
 import { ButtonLabel } from "@/components/ui/button-label";
-import { budgetOptions, deadlineOptions, goalOptions, labelOf } from "@/data/briefing-options";
+import { goalOptions, labelOf } from "@/data/briefing-options";
 import { services } from "@/data/services";
 import {
+  CONFIGURATOR_STEP_LABELS,
   SUMMARY_MAX,
   briefingMessages,
   formatBriefing,
@@ -23,7 +24,7 @@ import { whatsappUrl } from "@/lib/whatsapp";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
-const STEP_LABELS = ["Serviços", "Objetivo", "Prazo & investimento", "Seus dados"] as const;
+const STEP_LABELS = CONFIGURATOR_STEP_LABELS;
 
 type Status = "idle" | "submitting" | "sent" | "fallback" | "error" | "rate-limited";
 type FieldErrors = Partial<Record<"name" | "company" | "contact" | "summary", string>>;
@@ -32,8 +33,6 @@ function toPayload(state: BriefingState): Briefing {
   return {
     services: [...state.services],
     goal: state.goal,
-    deadline: state.deadline,
-    budget: state.budget,
     name: state.name,
     company: state.company,
     contact: state.contact,
@@ -220,8 +219,6 @@ export function Configurator() {
       ? `${selectedServices.length} ${selectedServices.length === 1 ? "serviço" : "serviços"}`
       : null,
     labelOf(goalOptions, state.goal),
-    labelOf(deadlineOptions, state.deadline),
-    labelOf(budgetOptions, state.budget),
   ].filter(Boolean);
 
   const isLast = step === CONFIGURATOR_STEPS - 1;
@@ -239,7 +236,8 @@ export function Configurator() {
         </p>
       </div>
 
-      <ol className="mt-6 grid grid-cols-4 gap-2" aria-label="Etapas do configurador">
+      {/* Uma coluna por passo, qualquer que seja a quantidade (grid-flow-col + auto-cols-fr). */}
+      <ol className="mt-6 grid auto-cols-fr grid-flow-col gap-2" aria-label="Etapas do configurador">
         {STEP_LABELS.map((label, index) => (
           <li key={label}>
             <button
@@ -328,45 +326,7 @@ export function Configurator() {
                 </fieldset>
               )}
 
-              {step === 2 && (
-                <div className="grid gap-10">
-                  <fieldset>
-                    <StepHeading title="Prazo e investimento" hint="Uma faixa aproximada já ajuda a propor o escopo certo." />
-                    <p className="label-mono mt-8 text-subtle">Prazo</p>
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      {deadlineOptions.map((option) => (
-                        <ChoiceChip
-                          key={option.id}
-                          type="radio"
-                          name="prazo"
-                          checked={state.deadline === option.id}
-                          onChange={() => briefingStore.set({ deadline: option.id })}
-                        >
-                          {option.label}
-                        </ChoiceChip>
-                      ))}
-                    </div>
-                  </fieldset>
-                  <fieldset>
-                    <legend className="label-mono text-subtle">Faixa de investimento</legend>
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      {budgetOptions.map((option) => (
-                        <ChoiceChip
-                          key={option.id}
-                          type="radio"
-                          name="investimento"
-                          checked={state.budget === option.id}
-                          onChange={() => briefingStore.set({ budget: option.id })}
-                        >
-                          {option.label}
-                        </ChoiceChip>
-                      ))}
-                    </div>
-                  </fieldset>
-                </div>
-              )}
-
-              {step === 3 && (
+              {isLast && (
                 <fieldset>
                   <StepHeading title="Para quem é o projeto?" hint="Só o nome é obrigatório para enviar pelo WhatsApp." />
                   <div className="mt-8 grid gap-7 sm:grid-cols-2">
