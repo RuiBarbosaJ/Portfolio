@@ -10,7 +10,7 @@ export const processSteps: readonly ProcessStep[] = [
     index: "01",
     title: "Diagnóstico",
     description:
-      "Entendo o negócio, o público e o objetivo comercial do projeto. Saímos com escopo, prazo e investimento definidos.",
+      "Entendo o negócio, o público e o objetivo comercial do projeto. Saímos com o escopo definido.",
     output: "Escopo + cronograma",
   },
   {
