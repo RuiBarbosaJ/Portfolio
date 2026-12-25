@@ -177,6 +177,7 @@ sol — pequena, na mesma posição, com o mesmo movimento e a paleta da paisage
 
 - Sem imagem: capa procedural P&B (motivo único por projeto).
 - Com imagem: 16:10, exibida em `grayscale` — prints coloridos funcionam, mas confira o contraste.
+- Exceção (pedido do Rui): peças de design com `gallery` (Banners para Lojas) aparecem em cores **dentro do case**.
 
 ## 8. Anti-padrões proibidos
 
