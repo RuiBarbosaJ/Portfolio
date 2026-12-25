@@ -11,6 +11,8 @@ interface ProjectCoverProps {
   distort?: boolean;
   sizes?: string;
   priority?: boolean;
+  /** Mostra a imagem em cores: só dentro do case de peças de design. */
+  color?: boolean;
   className?: string;
 }
 
@@ -27,6 +29,7 @@ export function ProjectCover({
   distort = false,
   sizes = "(min-width: 768px) 50vw, 100vw",
   priority = false,
+  color = false,
   className,
 }: ProjectCoverProps) {
   return (
@@ -49,7 +52,7 @@ export function ProjectCover({
             priority={priority}
             // Já é um WebP de ~75 KB: direto do /public, sem gastar a cota de otimização da Vercel (sem cota, 402).
             unoptimized
-            className="object-cover grayscale"
+            className={cn("object-cover", !color && "grayscale")}
           />
         ) : (
           <ProceduralCover project={project} number={number} />
