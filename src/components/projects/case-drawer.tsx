@@ -150,7 +150,7 @@ export function CaseDrawer({ project, number, onClose }: CaseDrawerProps) {
             <p className="mt-4 text-pretty text-[1.0625rem] leading-relaxed text-muted">{project.summary}</p>
 
             {project.gallery?.map((group) => (
-              <section key={group.title} aria-label={`Peças para ${group.title}`} className="mt-8">
+              <section key={group.title} aria-label={`Galeria: ${group.title}`} className="mt-8">
                 <h3 className="label-mono text-subtle">{group.title}</h3>
                 <ul className="mt-3 grid gap-3">
                   {group.images.map((image) => (
