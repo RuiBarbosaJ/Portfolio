@@ -348,7 +348,7 @@ export function ProceduralCover({ project, number }: ProceduralCoverProps) {
   const domain = project.link
     ? project.link.replace(/^https?:\/\//, "").replace(/\/$/, "").toUpperCase()
     : project.inDevelopment
-      ? "EM DESENVOLVIMENTO"
+      ? "EM CONSTRUÇÃO"
       : "DEMONSTRAÇÃO SOB SOLICITAÇÃO";
 
   return (

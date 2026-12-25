@@ -83,8 +83,11 @@ nunca use arquivo de cliente.
 e refaz a capa do case "Banners para Lojas". A capa principal da LK (a dos MCs) fica **fora** dele: a arte veio
 pronta. A JM é fotografada só na home enquanto o catálogo tiver peças de exemplo.
 
+O **Gestor Astra**, em construção, usa só o ícone da marca (`npm run covers -- gestor-astra`, com o SVG em
+`ASTRA_ICON`). Quando o sistema estiver no ar, troque por um print e apague `inDevelopment`.
+
 Com `coverImage: null` o projeto exibe uma capa procedural P&B: é o caso do **BarberPRO** (fica assim
-a pedido do Rui) e da **AC**, em desenvolvimento. Para pôr a imagem da AC quando houver:
+a pedido do Rui) e da **AC**, em construção. Para pôr a imagem da AC quando houver:
 
 1. Site no ar: inclua a AC em `COVERS` no script e rode `npm run covers -- ac`. Imagem pronta: salve em
    16:10 (1600×1000, `.webp`, até ~300 KB) como `public/projects/ac.webp`.

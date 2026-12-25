@@ -9,7 +9,7 @@
  * O resultado do Auxiliador Fiscal usa os arquivos SINTÉTICOS de teste daquele repositório: passe a pasta
  * em AUXILIADOR_FIXTURES. Nunca use arquivo de cliente aqui: a capa é pública.
  */
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "playwright-core";
 
@@ -210,12 +210,14 @@ async function capture(browser, { url, prepare }, viewport, isMobile) {
   return dataUrl(png);
 }
 
-const scene = (desktop, phone, host) => `<!doctype html><style>
-  *{box-sizing:border-box;margin:0}
+const SCENE_BACKGROUND = `*{box-sizing:border-box;margin:0}
   body{width:1600px;height:1000px;overflow:hidden;position:relative;background:#050505;
     background-image:radial-gradient(60% 60% at 60% 40%,rgba(255,255,255,.12),transparent),
       linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);
-    background-size:auto,80px 80px,80px 80px}
+    background-size:auto,80px 80px,80px 80px}`;
+
+const scene = (desktop, phone, host) => `<!doctype html><style>
+  ${SCENE_BACKGROUND}
   .window{position:absolute;left:80px;top:80px;width:1320px;border:1px solid rgba(255,255,255,.3);background:#0a0a0a}
   .bar{height:44px;display:flex;align-items:center;gap:10px;padding:0 18px;border-bottom:1px solid rgba(255,255,255,.16);
     font:15px monospace;letter-spacing:.08em;color:#a3a3a3}
@@ -236,9 +238,22 @@ async function makeCover(browser, cover) {
   await saveWebp(browser, await shootScene(browser, scene(desktop, phone, host)), 1600, `${cover.slug}.webp`);
 }
 
+/** Projeto em construção: só o ícone da marca, no mesmo fundo das outras capas. */
+async function makeIconCover(browser) {
+  if (!process.env.ASTRA_ICON) {
+    console.log("gestor-astra: pulado (defina ASTRA_ICON com o SVG do ícone)");
+    return;
+  }
+  const icon = await readFile(process.env.ASTRA_ICON, "base64");
+  const html = `<!doctype html><style>${SCENE_BACKGROUND}
+    body{display:grid;place-items:center}img{width:460px}</style><img src="data:image/svg+xml;base64,${icon}">`;
+  await saveWebp(browser, await shootScene(browser, html), 1600, "gestor-astra.webp");
+}
+
 const jobs = {
   ...Object.fromEntries(COVERS.map((cover) => [cover.slug, (browser) => makeCover(browser, cover)])),
   "banners-lojas": makeBanners,
+  "gestor-astra": makeIconCover,
 };
 const only = process.argv.slice(2);
 const unknown = only.filter((slug) => !Object.hasOwn(jobs, slug));
