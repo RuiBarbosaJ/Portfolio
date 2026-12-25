@@ -68,26 +68,32 @@ O link do WhatsApp é sempre gerado por `src/lib/whatsapp.ts` no formato
 
 ## Capas dos projetos
 
-Enquanto `coverImage` for `null`, cada projeto exibe uma capa procedural P&B única.
-Para usar prints reais:
+As capas são prints dos sites no ar, montados numa cena 16:10 (navegador + celular) por
+`scripts/capture-covers.mjs`, em `public/projects/<slug>.webp` (1600×1000, ~75 KB):
 
-1. Exporte cada imagem em **16:10, 1600×1000 px** (mínimo 1280×800), de preferência `.webp`
-   (até ~300 KB; `.png` também funciona).
-2. Salve em `public/projects/` (crie a pasta) com **exatamente** estes nomes:
+```bash
+npm run covers -- lk-stored    # refaz só uma capa; sem nome, refaz todas
+AUXILIADOR_FIXTURES=<auxiliador-web>/tests/fixtures npm run covers -- auxiliador-fiscal
+```
 
-   | Projeto | Arquivo |
-   |---|---|
-   | LK Stored | `public/projects/lk-stored.webp` |
-   | Facilita SPED | `public/projects/facilita-sped.webp` |
-   | BarberPRO | `public/projects/barberpro.webp` |
-   | Auxiliador Fiscal | `public/projects/auxiliador-fiscal.webp` |
+O Auxiliador Fiscal é fotografado com os arquivos **sintéticos** de teste dele. A capa é pública:
+nunca use arquivo de cliente.
 
-3. Em `src/data/projects.ts`, troque `coverImage: null` pelo caminho público do projeto,
-   ex.: `coverImage: "/projects/lk-stored.webp"`, e confira o texto de `coverAlt`.
-4. `npm run check`, `git push` e deploy (na VPS: `./scripts/deploy.sh`).
+`npm run covers -- banners-lojas` fotografa os banners da LK Stored e da JM Style (`public/projects/banners/`)
+e refaz a capa do case "Banners para Lojas". A capa principal da LK (a dos MCs) fica **fora** dele: a arte veio
+pronta. A JM é fotografada só na home enquanto o catálogo tiver peças de exemplo.
 
-As capas aparecem em tons de cinza (`grayscale`) para manter a estética: prints coloridos
-funcionam, mas confira o contraste. Os formatos AVIF/WebP responsivos são gerados pelo `next/image`.
+Com `coverImage: null` o projeto exibe uma capa procedural P&B: é o caso do **BarberPRO** (fica assim
+a pedido do Rui) e da **AC**, em desenvolvimento. Para pôr a imagem da AC quando houver:
+
+1. Site no ar: inclua a AC em `COVERS` no script e rode `npm run covers -- ac`. Imagem pronta: salve em
+   16:10 (1600×1000, `.webp`, até ~300 KB) como `public/projects/ac.webp`.
+2. Em `src/data/projects.ts`, use `coverImage: "/projects/ac.webp"`, ajuste `coverAlt`, preencha `link`
+   e apague `inDevelopment`.
+3. `npm run check`, `git push` e deploy (na VPS: `./scripts/deploy.sh`).
+
+As capas aparecem em tons de cinza (`grayscale`) e são servidas direto do `/public` (`unoptimized`):
+o arquivo já precisa chegar leve.
 
 ## Foto e banner do perfil
 

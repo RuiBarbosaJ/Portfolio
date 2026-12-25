@@ -873,7 +873,7 @@ async function runViewport(browser, viewport) {
   await page.getByRole("button", { name: /Design & IA/ }).click();
   await page.waitForTimeout(900);
   const visibleCards = await page.locator("#projetos h3 button").count();
-  check(scope, visibleCards === 1, "filtro Design & IA → 1 projeto", `filtro retornou ${visibleCards}`);
+  check(scope, visibleCards === 2, "filtro Design & IA → 2 projetos", `filtro retornou ${visibleCards}`);
   await page.getByRole("button", { name: /Todos/ }).click();
   await page.waitForTimeout(700);
 

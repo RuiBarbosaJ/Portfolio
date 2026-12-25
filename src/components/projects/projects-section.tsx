@@ -23,7 +23,8 @@ function projectNumber(project: Project): string {
 function ProjectCard({ project, onOpen }: { project: Project; onOpen: (project: Project) => void }) {
   const { filterId, active, displacementRef, turbulenceRef, handlers } = useLiquidDistortion();
   const number = projectNumber(project);
-  const demoMessage = `Olá, Rui! Vi o case *${project.title}* no seu site e quero uma demonstração.`;
+  const demoMessage =
+    project.ask?.message ?? `Olá, Rui! Vi o case *${project.title}* no seu site e quero uma demonstração.`;
 
   return (
     <motion.li
@@ -108,6 +109,8 @@ function ProjectCard({ project, onOpen }: { project: Project; onOpen: (project: 
               <ArrowUpRight size={14} strokeWidth={1.5} aria-hidden="true" />
               <NewTabHint />
             </a>
+          ) : project.inDevelopment ? (
+            <span className="label-mono inline-flex min-h-11 items-center text-muted">Em desenvolvimento</span>
           ) : (
             <a
               href={whatsappUrl(demoMessage)}
@@ -116,8 +119,11 @@ function ProjectCard({ project, onOpen }: { project: Project; onOpen: (project: 
               className="label-mono relative z-10 inline-flex min-h-11 items-center gap-2 text-fg underline decoration-line-strong underline-offset-[6px] transition-colors duration-300 hover:decoration-white"
             >
               <WhatsAppIcon size={14} />
-              Pedir demonstração
-              <span className="sr-only"> de {project.title}</span>
+              {project.ask?.label ?? (
+                <>
+                  Pedir demonstração<span className="sr-only"> de {project.title}</span>
+                </>
+              )}
               <NewTabHint />
             </a>
           )}
@@ -127,9 +133,10 @@ function ProjectCard({ project, onOpen }: { project: Project; onOpen: (project: 
   );
 }
 
-function NextProjectCard() {
+/** Fecha a grade: linha inteira com projetos em número par; com ímpar, ocupa a vaga ao lado do último. */
+function NextProjectCard({ fillsRow }: { fillsRow: boolean }) {
   return (
-    <motion.li layout className="min-w-0 md:col-span-2" transition={{ duration: 0.7, ease: EASE }}>
+    <motion.li layout className={cn("min-w-0", fillsRow && "md:col-span-2")} transition={{ duration: 0.7, ease: EASE }}>
       <a
         href="#orcamento"
         data-cursor="ORÇAMENTO"
@@ -137,7 +144,10 @@ function NextProjectCard() {
           event.preventDefault();
           scrollToTarget("#orcamento");
         }}
-        className="group relative flex flex-col gap-8 overflow-hidden border border-dashed border-line-strong p-fit-5 transition-colors duration-500 hover:border-white hover:bg-surface sm:p-10 md:flex-row md:items-center md:justify-between"
+        className={cn(
+          "group relative flex flex-col gap-8 overflow-hidden border border-dashed border-line-strong p-fit-5 transition-colors duration-500 hover:border-white hover:bg-surface sm:p-10 md:justify-between",
+          fillsRow ? "md:flex-row md:items-center" : "md:h-full",
+        )}
       >
         <div>
           <p className="label-mono text-subtle">Próximo case</p>
@@ -145,7 +155,7 @@ function NextProjectCard() {
             Seu projeto pode ser o próximo.
           </p>
         </div>
-        <span className="btn btn-primary btn-lg self-start md:self-auto">
+        <span className={cn("btn btn-primary btn-lg self-start", fillsRow && "md:self-auto")}>
           Pedir orçamento
           <ArrowRight
             size={16}
@@ -203,7 +213,7 @@ export function ProjectsSection() {
             {visible.map((project) => (
               <ProjectCard key={project.slug} project={project} onOpen={setSelected} />
             ))}
-            <NextProjectCard key="next" />
+            <NextProjectCard key="next" fillsRow={visible.length % 2 === 0} />
           </AnimatePresence>
         </motion.ul>
       </div>
