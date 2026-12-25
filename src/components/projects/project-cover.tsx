@@ -47,6 +47,8 @@ export function ProjectCover({
             fill
             sizes={sizes}
             priority={priority}
+            // Já é um WebP de ~75 KB: direto do /public, sem gastar a cota de otimização da Vercel (sem cota, 402).
+            unoptimized
             className="object-cover grayscale"
           />
         ) : (

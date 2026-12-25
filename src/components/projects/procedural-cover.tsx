@@ -347,7 +347,9 @@ export function ProceduralCover({ project, number }: ProceduralCoverProps) {
   const Motif = MOTIFS[project.cover.motif];
   const domain = project.link
     ? project.link.replace(/^https?:\/\//, "").replace(/\/$/, "").toUpperCase()
-    : "DEMONSTRAÇÃO SOB SOLICITAÇÃO";
+    : project.inDevelopment
+      ? "EM DESENVOLVIMENTO"
+      : "DEMONSTRAÇÃO SOB SOLICITAÇÃO";
 
   return (
     <svg

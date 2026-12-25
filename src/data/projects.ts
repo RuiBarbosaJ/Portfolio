@@ -1,12 +1,9 @@
 /**
  * Vitrine de projetos.
  *
- * CAPAS: todos começam com `coverImage: null` → o <ProjectCover /> gera uma
- * capa procedural P&B única (motivo definido em `cover.motif`).
- * Para ativar o print real, salve o arquivo em /public/projects/ (16:10,
- * 1600×1000, .webp ou .png) e troque `coverImage: null` pelo caminho, ex.:
- *   coverImage: "/projects/lk-stored.webp"
- * Nomes exatos e passo a passo: README.md → "Capas dos projetos".
+ * CAPAS: `coverImage` aponta para o print em /public/projects/ (16:10, 1600×1000, .webp), gerado por
+ * `npm run covers`. Com `coverImage: null`, o <ProjectCover /> desenha uma capa procedural P&B
+ * (motivo definido em `cover.motif`). Passo a passo: README.md → "Capas dos projetos".
  */
 
 import type { ServiceId } from "@/data/services";
@@ -26,6 +23,14 @@ export const projectFilters: ReadonlyArray<{
 /** Motivos geométricos das capas procedurais (um por projeto). */
 export type CoverMotif = "storefront" | "ledger" | "orbit" | "pipeline";
 
+export interface GalleryImage {
+  /** Caminho em /public. */
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+}
+
 export interface Project {
   slug: string;
   title: string;
@@ -41,14 +46,25 @@ export interface Project {
   relatedServices: readonly ServiceId[];
   /** URL pública do projeto. `null` → exibe "Pedir demonstração" (WhatsApp). */
   link: string | null;
+  /** Ainda não está no ar: no lugar do link/demonstração aparece "Em desenvolvimento". */
+  inDevelopment?: boolean;
   /** Caminho em /public (ex.: "/projects/lk-stored.webp") ou null para capa procedural. */
   coverImage: string | null;
   coverAlt: string;
+  /** Peças mostradas dentro do case, uma embaixo da outra, agrupadas por cliente. */
+  gallery?: ReadonlyArray<{ title: string; images: readonly GalleryImage[] }>;
+  /** Troca o "Pedir demonstração" quando não há o que demonstrar (ex.: peças de design). */
+  ask?: { label: string; message: string };
   cover: {
     motif: CoverMotif;
     /** Código técnico exibido na capa procedural. */
     code: string;
   };
+}
+
+/** Banner de loja em public/projects/banners/ (1280 px de largura; `npm run covers -- banners-lojas`). */
+function banner(file: string, height: number, alt: string): GalleryImage {
+  return { src: `/projects/banners/${file}.webp`, alt, width: 1280, height };
 }
 
 export const projects: readonly Project[] = [
@@ -70,9 +86,29 @@ export const projects: readonly Project[] = [
     stack: ["Next.js", "TypeScript", "Tailwind CSS", "Node.js", "PostgreSQL"],
     relatedServices: ["ecommerce"],
     link: "https://luckystored.com.br",
-    coverImage: null,
-    coverAlt: "Página inicial da loja online LK Stored",
+    coverImage: "/projects/lk-stored.webp",
+    coverAlt: "Loja online LK Stored: coleção masculina no computador e página de produto no celular",
     cover: { motif: "storefront", code: "LKS—01" },
+  },
+  {
+    slug: "jm-style",
+    title: "JM Style",
+    category: "E-commerce Sob Medida",
+    filters: ["sites"],
+    summary:
+      "Loja online de roupas masculinas com visual próprio em preto e branco, pedido montado direto no WhatsApp e painel para o dono cuidar de peças, pedidos e estoque.",
+    impact: "Dá à marca um endereço próprio, com a cara dela.",
+    challenge:
+      "Dar à loja um endereço próprio na internet, com identidade própria e compra fácil pelo celular.",
+    solution:
+      "Loja sob medida com capa e banners exclusivos, sacola que vira pedido pronto no WhatsApp e painel administrativo de peças, pedidos e estoque.",
+    result: "Loja no ar em domínio próprio, com painel para o dono cuidar do catálogo.",
+    stack: ["Next.js", "TypeScript", "Tailwind CSS", "Node.js", "PostgreSQL"],
+    relatedServices: ["ecommerce"],
+    link: "https://www.jmstylee.com.br",
+    coverImage: "/projects/jm-style.webp",
+    coverAlt: "Loja online JM Style: página inicial no computador e no celular",
+    cover: { motif: "storefront", code: "JMS—02" },
   },
   {
     slug: "facilita-sped",
@@ -92,9 +128,9 @@ export const projects: readonly Project[] = [
     stack: ["Next.js", "TypeScript", "Tailwind CSS", "GitHub Actions"],
     relatedServices: ["systems"],
     link: "https://facilita-sped.vercel.app",
-    coverImage: null,
-    coverAlt: "Painel de auditoria do Facilita SPED",
-    cover: { motif: "ledger", code: "FSP—02" },
+    coverImage: "/projects/facilita-sped.webp",
+    coverAlt: "Facilita SPED: tabelas oficiais de alíquota zero no computador e no celular",
+    cover: { motif: "ledger", code: "FSP—03" },
   },
   {
     slug: "barberpro",
@@ -116,7 +152,7 @@ export const projects: readonly Project[] = [
     link: null,
     coverImage: null,
     coverAlt: "Agenda e bot de agendamento do BarberPRO",
-    cover: { motif: "orbit", code: "BPR—03" },
+    cover: { motif: "orbit", code: "BPR—04" },
   },
   {
     slug: "auxiliador-fiscal",
@@ -136,8 +172,75 @@ export const projects: readonly Project[] = [
     stack: ["Next.js", "TypeScript", "FastAPI", "CI/CD"],
     relatedServices: ["systems", "automation"],
     link: "https://auxiliador-fiscal.vercel.app/",
+    coverImage: "/projects/auxiliador-fiscal.webp",
+    coverAlt: "Auxiliador Fiscal: conferência das notas com ajuste no computador e página inicial no celular",
+    cover: { motif: "pipeline", code: "AXF—05" },
+  },
+  {
+    slug: "banners-lojas",
+    title: "Banners para Lojas",
+    category: "Design & Direção de Arte",
+    filters: ["design-ai"],
+    summary:
+      "Banners de coleção criados para duas lojas de roupas, LK Stored e JM Style: um sistema visual para cada marca, com recorte das peças, letreiro e composição próprios.",
+    impact: "Cada categoria da loja ganha uma entrada com a cara da marca.",
+    challenge:
+      "Transformar fotos simples das peças em banners com cara de campanha, sem que uma loja ficasse parecida com a outra.",
+    solution:
+      "Peças recortadas do fundo original e um sistema por marca: pinceladas e letra manuscrita na LK Stored; nome gigante em contorno e corte diagonal na JM Style.",
+    result: "Banners no ar nas duas lojas, adaptados para computador e celular.",
+    stack: ["Direção de arte", "Tratamento de imagem", "Tipografia", "CSS"],
+    relatedServices: ["branding"],
+    link: null,
+    ask: {
+      label: "Quero banners assim",
+      message: "Olá, Rui! Vi os *banners para lojas* no seu site e quero banners para a minha marca.",
+    },
+    coverImage: "/projects/banners-lojas.webp",
+    coverAlt: "Mosaico de banners criados para as lojas LK Stored e JM Style",
+    gallery: [
+      {
+        title: "LK Stored",
+        images: [
+          banner("lk-drop", 673, "Banner Drop novo na LK Stored, com camiseta, boné, bermuda e tênis"),
+          banner("lk-camisas", 365, "Banner Coleção Camisas da LK Stored"),
+          banner("lk-calcas", 365, "Banner Coleção Calças da LK Stored"),
+          banner("lk-bermudas", 365, "Banner Coleção Bermudas da LK Stored"),
+          banner("lk-calcados", 365, "Banner Coleção Calçados da LK Stored"),
+          banner("lk-acessorios", 365, "Banner Coleção Acessórios da LK Stored"),
+        ],
+      },
+      {
+        title: "JM Style",
+        images: [
+          banner("jm-camisetas", 452, "Banner Camisetas da JM Style"),
+          banner("jm-polos", 452, "Banner Polos da JM Style"),
+          banner("jm-bermudas", 452, "Banner Bermudas da JM Style"),
+          banner("jm-calcas", 452, "Banner Calças da JM Style"),
+          banner("jm-jaquetas", 452, "Banner Jaquetas da JM Style"),
+          banner("jm-calcados", 452, "Banner Calçados da JM Style"),
+        ],
+      },
+    ],
+    cover: { motif: "storefront", code: "BNR—06" },
+  },
+  {
+    slug: "ac",
+    title: "AC",
+    category: "Loja de Roupas",
+    filters: ["sites"],
+    summary:
+      "Loja online de roupas em desenvolvimento: catálogo pensado para o celular, pedido pelo WhatsApp e painel para cuidar de produtos e estoque.",
+    impact: "Leva a loja de roupas para um endereço próprio na internet.",
+    challenge: "Dar à loja um endereço próprio, com as peças organizadas e fáceis de encontrar pelo celular.",
+    solution: "Loja sob medida com catálogo, pedido pelo WhatsApp e painel administrativo de produtos e estoque.",
+    result: "Projeto em andamento. O resultado entra aqui quando a loja estiver no ar.",
+    stack: ["Next.js", "TypeScript", "Tailwind CSS", "Node.js", "PostgreSQL"],
+    relatedServices: ["ecommerce"],
+    link: null,
+    inDevelopment: true,
     coverImage: null,
-    coverAlt: "Interface do Auxiliador Fiscal",
-    cover: { motif: "pipeline", code: "AXF—04" },
+    coverAlt: "Loja de roupas AC",
+    cover: { motif: "storefront", code: "ACL—07" },
   },
 ];

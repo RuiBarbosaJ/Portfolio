@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowUpRight, X } from "lucide-react";
+import Image from "next/image";
 import { Fragment, useEffect, useRef, useState, type SyntheticEvent } from "react";
 import { WhatsAppIcon } from "@/components/icons/brand-icons";
 import { ButtonLabel } from "@/components/ui/button-label";
@@ -93,7 +94,7 @@ export function CaseDrawer({ project, number, onClose }: CaseDrawerProps) {
   };
 
   const demoMessage = project
-    ? `Olá, Rui! Vi o case *${project.title}* no seu site e quero uma demonstração.`
+    ? (project.ask?.message ?? `Olá, Rui! Vi o case *${project.title}* no seu site e quero uma demonstração.`)
     : "";
 
   return (
@@ -143,6 +144,20 @@ export function CaseDrawer({ project, number, onClose }: CaseDrawerProps) {
             </h2>
             <p className="mt-4 text-pretty text-[1.0625rem] leading-relaxed text-muted">{project.summary}</p>
 
+            {project.gallery?.map((group) => (
+              <section key={group.title} aria-label={`Peças para ${group.title}`} className="mt-8">
+                <h3 className="label-mono text-subtle">{group.title}</h3>
+                <ul className="mt-3 grid gap-3">
+                  {group.images.map((image) => (
+                    <li key={image.src}>
+                      {/* WebP leve direto do /public, sem gastar a cota de otimização da Vercel. */}
+                      <Image {...image} alt={image.alt} unoptimized className="h-auto w-full grayscale" />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+
             <dl className="mt-8 grid gap-px border border-line bg-line">
               {[
                 ["Desafio", project.challenge],
@@ -166,7 +181,7 @@ export function CaseDrawer({ project, number, onClose }: CaseDrawerProps) {
             </div>
 
             <div className="mt-8">
-              <p className="label-mono text-subtle">Link</p>
+              <p className="label-mono text-subtle">{project.inDevelopment ? "Situação" : project.ask ? "WhatsApp" : "Link"}</p>
               <div className="mt-4 flex flex-wrap gap-3">
                 {project.link ? (
                   <a
@@ -179,6 +194,8 @@ export function CaseDrawer({ project, number, onClose }: CaseDrawerProps) {
                     <ArrowUpRight size={16} strokeWidth={1.5} aria-hidden="true" />
                     <NewTabHint />
                   </a>
+                ) : project.inDevelopment ? (
+                  <p className="text-fg">Em desenvolvimento</p>
                 ) : (
                   <a
                     href={whatsappUrl(demoMessage)}
@@ -187,7 +204,7 @@ export function CaseDrawer({ project, number, onClose }: CaseDrawerProps) {
                     className="btn btn-ghost"
                   >
                     <WhatsAppIcon size={16} />
-                    Pedir demonstração
+                    {project.ask?.label ?? "Pedir demonstração"}
                     <NewTabHint />
                   </a>
                 )}
