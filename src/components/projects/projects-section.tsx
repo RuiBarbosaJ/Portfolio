@@ -80,7 +80,9 @@ function ProjectCard({ project, onOpen }: { project: Project; onOpen: (project: 
         </h3>
 
         <p className="mt-3 max-w-xl text-pretty leading-relaxed text-muted">{project.summary}</p>
-        <p className="label-mono mt-4 text-subtle">{project.stack.slice(0, 3).join(" · ")}</p>
+        {project.stack.length > 0 ? (
+          <p className="label-mono mt-4 text-subtle">{project.stack.slice(0, 3).join(" · ")}</p>
+        ) : null}
 
         {/* As duas ações sempre no mesmo lugar: lado a lado e no pé do card, alinhadas com o vizinho.
             "Ver case" é o próprio card (o botão do título cobre a área toda): aqui é só o desenho, e o
@@ -110,7 +112,7 @@ function ProjectCard({ project, onOpen }: { project: Project; onOpen: (project: 
               <NewTabHint />
             </a>
           ) : project.inDevelopment ? (
-            <span className="label-mono inline-flex min-h-11 items-center text-muted">Em desenvolvimento</span>
+            <span className="label-mono inline-flex min-h-11 items-center text-muted">Em construção</span>
           ) : (
             <a
               href={whatsappUrl(demoMessage)}

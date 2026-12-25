@@ -41,12 +41,13 @@ export interface Project {
   challenge: string;
   solution: string;
   result: string;
+  /** Vazia enquanto a tecnologia não estiver definida: o bloco some do cartão e do case. */
   stack: readonly string[];
   /** Serviços pré-selecionados no configurador ao clicar "Quero um projeto assim". */
   relatedServices: readonly ServiceId[];
   /** URL pública do projeto. `null` → exibe "Pedir demonstração" (WhatsApp). */
   link: string | null;
-  /** Ainda não está no ar: no lugar do link/demonstração aparece "Em desenvolvimento". */
+  /** Ainda não está no ar: no lugar do link/demonstração aparece "Em construção". */
   inDevelopment?: boolean;
   /** Caminho em /public (ex.: "/projects/lk-stored.webp") ou null para capa procedural. */
   coverImage: string | null;
@@ -225,22 +226,42 @@ export const projects: readonly Project[] = [
     cover: { motif: "storefront", code: "BNR—06" },
   },
   {
+    slug: "gestor-astra",
+    title: "Gestor Astra",
+    category: "Gestão & Atendimento Web",
+    filters: ["systems"],
+    summary:
+      "Sistema web de administração e atendimento para restaurantes, lanchonetes, adegas e depósitos.",
+    impact: "Administração e atendimento do negócio no mesmo sistema.",
+    challenge:
+      "Quem vende comida e bebida precisa atender rápido e, ao mesmo tempo, manter a administração do negócio em ordem.",
+    solution: "Um sistema web que reúne a administração e o atendimento em um só lugar.",
+    result: "Projeto em construção. O resultado entra aqui quando o sistema estiver no ar.",
+    stack: [],
+    relatedServices: ["systems"],
+    link: null,
+    inDevelopment: true,
+    coverImage: "/projects/gestor-astra.webp",
+    coverAlt: "Ícone do Gestor Astra: letra G branca com um A escuro e uma estrela, sobre fundo laranja",
+    cover: { motif: "pipeline", code: "GAS—07" },
+  },
+  {
     slug: "ac",
     title: "AC",
     category: "Loja de Roupas",
     filters: ["sites"],
     summary:
-      "Loja online de roupas em desenvolvimento: catálogo pensado para o celular, pedido pelo WhatsApp e painel para cuidar de produtos e estoque.",
+      "Loja online de roupas em construção: catálogo pensado para o celular, pedido pelo WhatsApp e painel para cuidar de produtos e estoque.",
     impact: "Leva a loja de roupas para um endereço próprio na internet.",
     challenge: "Dar à loja um endereço próprio, com as peças organizadas e fáceis de encontrar pelo celular.",
     solution: "Loja sob medida com catálogo, pedido pelo WhatsApp e painel administrativo de produtos e estoque.",
-    result: "Projeto em andamento. O resultado entra aqui quando a loja estiver no ar.",
+    result: "Projeto em construção. O resultado entra aqui quando a loja estiver no ar.",
     stack: ["Next.js", "TypeScript", "Tailwind CSS", "Node.js", "PostgreSQL"],
     relatedServices: ["ecommerce"],
     link: null,
     inDevelopment: true,
     coverImage: null,
     coverAlt: "Loja de roupas AC",
-    cover: { motif: "storefront", code: "ACL—07" },
+    cover: { motif: "storefront", code: "ACL—08" },
   },
 ];

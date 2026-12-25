@@ -171,14 +171,16 @@ export function CaseDrawer({ project, number, onClose }: CaseDrawerProps) {
               ))}
             </dl>
 
-            <div className="mt-8">
-              <p className="label-mono text-subtle">Stack</p>
-              <ul className="list-inline mt-3 font-mono text-[0.75rem] uppercase leading-relaxed tracking-[0.1em] text-muted">
-                {project.stack.map((tech) => (
-                  <li key={tech}>{tech}</li>
-                ))}
-              </ul>
-            </div>
+            {project.stack.length > 0 ? (
+              <div className="mt-8">
+                <p className="label-mono text-subtle">Stack</p>
+                <ul className="list-inline mt-3 font-mono text-[0.75rem] uppercase leading-relaxed tracking-[0.1em] text-muted">
+                  {project.stack.map((tech) => (
+                    <li key={tech}>{tech}</li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
 
             <div className="mt-8">
               <p className="label-mono text-subtle">{project.inDevelopment ? "Situação" : project.ask ? "WhatsApp" : "Link"}</p>
@@ -195,7 +197,7 @@ export function CaseDrawer({ project, number, onClose }: CaseDrawerProps) {
                     <NewTabHint />
                   </a>
                 ) : project.inDevelopment ? (
-                  <p className="text-fg">Em desenvolvimento</p>
+                  <p className="text-fg">Em construção</p>
                 ) : (
                   <a
                     href={whatsappUrl(demoMessage)}
