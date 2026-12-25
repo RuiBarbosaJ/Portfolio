@@ -83,6 +83,10 @@ nunca use arquivo de cliente.
 e refaz a capa do case "Banners para Lojas". A capa principal da LK (a dos MCs) fica **fora** dele: a arte veio
 pronta. A JM é fotografada só na home enquanto o catálogo tiver peças de exemplo.
 
+O case **Redesign de Loja** foi montado à mão (`public/projects/redesign-loja.webp` e `redesign/`), a partir das
+telas do projeto, e **não identifica a loja**: nome, logo, contatos, cidade e textos de rascunho foram retirados.
+Mantenha assim, também no código e nos commits, porque o repositório é público.
+
 O **Gestor Astra**, em construção, usa só o ícone da marca (`npm run covers -- gestor-astra`, com o SVG em
 `ASTRA_ICON`). Quando o sistema estiver no ar, troque por um print e apague `inDevelopment`.
 

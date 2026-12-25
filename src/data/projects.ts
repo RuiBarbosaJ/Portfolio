@@ -52,7 +52,7 @@ export interface Project {
   /** Caminho em /public (ex.: "/projects/lk-stored.webp") ou null para capa procedural. */
   coverImage: string | null;
   coverAlt: string;
-  /** Peças mostradas dentro do case, uma embaixo da outra, agrupadas por cliente. */
+  /** Peças mostradas dentro do case, uma embaixo da outra, agrupadas por cliente ou por tela. */
   gallery?: ReadonlyArray<{ title: string; images: readonly GalleryImage[] }>;
   /** Troca o "Pedir demonstração" quando não há o que demonstrar (ex.: peças de design). */
   ask?: { label: string; message: string };
@@ -63,9 +63,9 @@ export interface Project {
   };
 }
 
-/** Banner de loja em public/projects/banners/ (1280 px de largura; `npm run covers -- banners-lojas`). */
-function banner(file: string, height: number, alt: string): GalleryImage {
-  return { src: `/projects/banners/${file}.webp`, alt, width: 1280, height };
+/** Imagem de galeria em public/projects/ (1280 px de largura, .webp). */
+function galleryImage(file: string, height: number, alt: string): GalleryImage {
+  return { src: `/projects/${file}.webp`, alt, width: 1280, height };
 }
 
 export const projects: readonly Project[] = [
@@ -203,27 +203,68 @@ export const projects: readonly Project[] = [
       {
         title: "LK Stored",
         images: [
-          banner("lk-drop", 673, "Banner Drop novo na LK Stored, com camiseta, boné, bermuda e tênis"),
-          banner("lk-camisas", 365, "Banner Coleção Camisas da LK Stored"),
-          banner("lk-calcas", 365, "Banner Coleção Calças da LK Stored"),
-          banner("lk-bermudas", 365, "Banner Coleção Bermudas da LK Stored"),
-          banner("lk-calcados", 365, "Banner Coleção Calçados da LK Stored"),
-          banner("lk-acessorios", 365, "Banner Coleção Acessórios da LK Stored"),
+          galleryImage("banners/lk-drop", 673, "Banner Drop novo na LK Stored, com camiseta, boné, bermuda e tênis"),
+          galleryImage("banners/lk-camisas", 365, "Banner Coleção Camisas da LK Stored"),
+          galleryImage("banners/lk-calcas", 365, "Banner Coleção Calças da LK Stored"),
+          galleryImage("banners/lk-bermudas", 365, "Banner Coleção Bermudas da LK Stored"),
+          galleryImage("banners/lk-calcados", 365, "Banner Coleção Calçados da LK Stored"),
+          galleryImage("banners/lk-acessorios", 365, "Banner Coleção Acessórios da LK Stored"),
         ],
       },
       {
         title: "JM Style",
         images: [
-          banner("jm-camisetas", 452, "Banner Camisetas da JM Style"),
-          banner("jm-polos", 452, "Banner Polos da JM Style"),
-          banner("jm-bermudas", 452, "Banner Bermudas da JM Style"),
-          banner("jm-calcas", 452, "Banner Calças da JM Style"),
-          banner("jm-jaquetas", 452, "Banner Jaquetas da JM Style"),
-          banner("jm-calcados", 452, "Banner Calçados da JM Style"),
+          galleryImage("banners/jm-camisetas", 452, "Banner Camisetas da JM Style"),
+          galleryImage("banners/jm-polos", 452, "Banner Polos da JM Style"),
+          galleryImage("banners/jm-bermudas", 452, "Banner Bermudas da JM Style"),
+          galleryImage("banners/jm-calcas", 452, "Banner Calças da JM Style"),
+          galleryImage("banners/jm-jaquetas", 452, "Banner Jaquetas da JM Style"),
+          galleryImage("banners/jm-calcados", 452, "Banner Calçados da JM Style"),
         ],
       },
     ],
     cover: { motif: "storefront", code: "BNR—06" },
+  },
+  {
+    // A loja não é identificada (pedido do Rui): sem nome, logo, contato ou cidade, nem aqui nem nas imagens.
+    slug: "redesign-loja",
+    title: "Redesign de Loja",
+    category: "Reconstrução de Design",
+    filters: ["sites", "design-ai"],
+    summary:
+      "Reconstrução do design de uma loja online de vestidos que já existia: nova página inicial e nova página de produto, para computador e celular.",
+    impact: "A mesma loja, com uma vitrine à altura das peças.",
+    challenge:
+      "Renovar o visual de uma loja que já vendia pela internet, aproveitando as fotos e o catálogo que ela já tinha.",
+    solution:
+      "Peças em destaque desde a primeira tela, busca pela cor da festa, passo a passo do sob medida e página de produto com as medidas à vista.",
+    result:
+      "Proposta completa de nova cara, em computador e celular. A marca foi trocada por um nome genérico para preservar a loja.",
+    stack: ["UI/UX", "Direção de arte", "Design responsivo"],
+    relatedServices: ["uiux", "ecommerce"],
+    link: null,
+    ask: {
+      label: "Quero um redesign",
+      message: "Olá, Rui! Vi o *redesign de loja* no seu site e quero renovar o design da minha.",
+    },
+    coverImage: "/projects/redesign-loja.webp",
+    coverAlt: "Novo design de uma loja de vestidos de festa: página inicial no computador e no celular",
+    gallery: [
+      {
+        title: "Computador",
+        images: [
+          galleryImage("redesign/inicio", 720, "Página inicial com três vestidos de festa em destaque"),
+          galleryImage("redesign/cores-e-destaques", 824, "Escolha do vestido pela cor da festa e peças em destaque"),
+          galleryImage("redesign/sob-medida", 602, "Seção que explica o vestido sob medida em três passos"),
+          galleryImage("redesign/produto", 1252, "Página de um vestido azul bordado, com preço, tamanho e medidas"),
+        ],
+      },
+      {
+        title: "Celular",
+        images: [galleryImage("redesign/celular", 1140, "Página inicial e página de produto no celular")],
+      },
+    ],
+    cover: { motif: "storefront", code: "RDL—07" },
   },
   {
     slug: "gestor-astra",
@@ -243,7 +284,7 @@ export const projects: readonly Project[] = [
     inDevelopment: true,
     coverImage: "/projects/gestor-astra.webp",
     coverAlt: "Ícone do Gestor Astra: letra G branca com um A escuro e uma estrela, sobre fundo laranja",
-    cover: { motif: "pipeline", code: "GAS—07" },
+    cover: { motif: "pipeline", code: "GAS—08" },
   },
   {
     slug: "ac",
@@ -262,6 +303,6 @@ export const projects: readonly Project[] = [
     inDevelopment: true,
     coverImage: null,
     coverAlt: "Loja de roupas AC",
-    cover: { motif: "storefront", code: "ACL—08" },
+    cover: { motif: "storefront", code: "ACL—09" },
   },
 ];
