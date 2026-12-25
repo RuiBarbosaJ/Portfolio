@@ -99,7 +99,7 @@ a pedido do Rui) e da **AC**, em construção. Para pôr a imagem da AC quando h
    e apague `inDevelopment`.
 3. `npm run check`, `git push` e deploy (na VPS: `./scripts/deploy.sh`).
 
-As capas aparecem em tons de cinza (`grayscale`) e são servidas direto do `/public` (`unoptimized`):
+As fotos aparecem em cores e são servidas direto do `/public` (`unoptimized`):
 o arquivo já precisa chegar leve.
 
 ## Foto e banner do perfil

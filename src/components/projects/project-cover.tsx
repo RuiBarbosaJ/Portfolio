@@ -11,15 +11,13 @@ interface ProjectCoverProps {
   distort?: boolean;
   sizes?: string;
   priority?: boolean;
-  /** Mostra a imagem em cores: só dentro do case de peças de design. */
-  color?: boolean;
   className?: string;
 }
 
 /**
  * Capa 16:10 do projeto.
  * - coverImage null → capa procedural P&B única (nunca vazio).
- * - coverImage "/projects/x.webp" → next/image em P&B (grayscale) mantendo
+ * - coverImage "/projects/x.webp" → next/image em cores (pedido do Rui) mantendo
  *   exatamente o mesmo layout e a mesma distorção no hover.
  */
 export function ProjectCover({
@@ -29,7 +27,6 @@ export function ProjectCover({
   distort = false,
   sizes = "(min-width: 768px) 50vw, 100vw",
   priority = false,
-  color = false,
   className,
 }: ProjectCoverProps) {
   return (
@@ -52,7 +49,7 @@ export function ProjectCover({
             priority={priority}
             // Já é um WebP de ~75 KB: direto do /public, sem gastar a cota de otimização da Vercel (sem cota, 402).
             unoptimized
-            className={cn("object-cover", !color && "grayscale")}
+            className="object-cover"
           />
         ) : (
           <ProceduralCover project={project} number={number} />
