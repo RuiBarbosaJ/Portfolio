@@ -264,7 +264,8 @@ segue `null`: o PDF do currículo lista as datas.
   produção (aconteceu com a foto do perfil). Imagem pequena e já em WebP usa `unoptimized`: a foto e as capas de
   projeto (`project-cover.tsx`, geradas por `npm run covers`; passo a passo no README).
 - Case "Banners para Lojas": nunca incluir a capa principal da LK (a dos MCs), que veio pronta (pedido do Rui).
-  Dentro do case os banners aparecem **em cores** (exceção ao P&B, pedido do Rui); na lista a capa segue em P&B.
+- Fotos de projeto (capas e galerias) aparecem **em cores**, na lista e no case: exceção ao P&B, pedido do Rui.
+  Não voltar com `grayscale`. As capas procedurais seguem em P&B.
 - Case "Redesign de Loja": nunca identificar a loja (nome, logo, contato, cidade), nem em código ou commit (pedido do Rui).
 - `cn()` (`src/lib/cn.ts`) **não faz merge** de classes Tailwind: `inline-flex` + `hidden` →
   vence a ordem do CSS. Em `<Magnetic>`, passar `className` substitui o default `inline-flex`

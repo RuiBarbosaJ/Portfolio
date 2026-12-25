@@ -137,7 +137,6 @@ export function CaseDrawer({ project, number, onClose }: CaseDrawerProps) {
               project={project}
               number={number}
               sizes="(min-width: 672px) 640px, 100vw"
-              color={Boolean(project.gallery)}
             />
 
             <h2
@@ -155,7 +154,7 @@ export function CaseDrawer({ project, number, onClose }: CaseDrawerProps) {
                 <ul className="mt-3 grid gap-3">
                   {group.images.map((image) => (
                     <li key={image.src}>
-                      {/* Em cores (exceção ao P&B, pedido do Rui): nas peças de design a cor é parte do trabalho. WebP leve direto do /public, sem gastar a cota de otimização da Vercel. */}
+                      {/* WebP leve direto do /public, sem gastar a cota de otimização da Vercel. */}
                       <Image {...image} alt={image.alt} unoptimized className="h-auto w-full" />
                     </li>
                   ))}
