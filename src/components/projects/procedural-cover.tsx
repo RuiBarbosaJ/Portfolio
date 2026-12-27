@@ -201,13 +201,15 @@ function Orbit({ uid }: { uid: string }) {
         const angle = (i / 48) * Math.PI * 2;
         const major = i % 4 === 0;
         const inner = major ? 282 : 290;
+        // Duas casas: sen/cos diferem no último dígito entre o Node e o navegador (aviso de hidratação).
+        const point = (value: number) => Math.round(value * 100) / 100;
         return (
           <line
             key={i}
-            x1={cx + Math.cos(angle) * inner}
-            y1={cy + Math.sin(angle) * inner}
-            x2={cx + Math.cos(angle) * 300}
-            y2={cy + Math.sin(angle) * 300}
+            x1={point(cx + Math.cos(angle) * inner)}
+            y1={point(cy + Math.sin(angle) * inner)}
+            x2={point(cx + Math.cos(angle) * 300)}
+            y2={point(cy + Math.sin(angle) * 300)}
             stroke="#fff"
             strokeOpacity={major ? 0.6 : 0.2}
             strokeWidth={major ? 2 : 1}

@@ -7,6 +7,7 @@ import { WhatsAppIcon } from "@/components/icons/brand-icons";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { projectFilters, projects, type Project, type ProjectFilter } from "@/data/projects";
 import { useLiquidDistortion } from "@/hooks/use-liquid-distortion";
+import { caseStore, useOpenCase } from "@/lib/case-store";
 import { cn } from "@/lib/cn";
 import { scrollToTarget } from "@/lib/scroll";
 import { whatsappUrl } from "@/lib/whatsapp";
@@ -20,7 +21,7 @@ function projectNumber(project: Project): string {
   return String(projects.indexOf(project) + 1).padStart(2, "0");
 }
 
-function ProjectCard({ project, onOpen }: { project: Project; onOpen: (project: Project) => void }) {
+function ProjectCard({ project }: { project: Project }) {
   const { filterId, active, displacementRef, turbulenceRef, handlers } = useLiquidDistortion();
   const number = projectNumber(project);
   const demoMessage =
@@ -65,7 +66,7 @@ function ProjectCard({ project, onOpen }: { project: Project; onOpen: (project: 
         <h3 className="text-display mt-2 text-[clamp(1.85rem,1.3rem+1.6vw,2.9rem)] md:mt-3">
           <button
             type="button"
-            onClick={() => onOpen(project)}
+            onClick={() => caseStore.open(project.slug)}
             data-cursor="VER CASE"
             data-cursor-frame={`case-${project.slug}`}
             aria-haspopup="dialog"
@@ -173,7 +174,8 @@ function NextProjectCard({ fillsRow }: { fillsRow: boolean }) {
 
 export function ProjectsSection() {
   const [filter, setFilter] = useState<"all" | ProjectFilter>("all");
-  const [selected, setSelected] = useState<Project | null>(null);
+  const openSlug = useOpenCase();
+  const selected = projects.find((project) => project.slug === openSlug) ?? null;
 
   const visible = filter === "all" ? projects : projects.filter((project) => project.filters.includes(filter));
 
@@ -213,7 +215,7 @@ export function ProjectsSection() {
         <motion.ul layout className="mt-8 grid gap-x-8 gap-y-12 md:mt-12 md:grid-cols-2 md:gap-y-16">
           <AnimatePresence mode="popLayout" initial={false}>
             {visible.map((project) => (
-              <ProjectCard key={project.slug} project={project} onOpen={setSelected} />
+              <ProjectCard key={project.slug} project={project} />
             ))}
             <NextProjectCard key="next" fillsRow={visible.length % 2 === 0} />
           </AnimatePresence>
@@ -223,7 +225,7 @@ export function ProjectsSection() {
       <CaseDrawer
         project={selected}
         number={selected ? projectNumber(selected) : ""}
-        onClose={() => setSelected(null)}
+        onClose={caseStore.close}
       />
     </section>
   );

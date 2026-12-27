@@ -112,7 +112,7 @@ export function Journey() {
           </p>
           <h2
             id="trajetoria-titulo"
-            className="text-display mt-6 min-w-0 max-w-4xl text-[clamp(2.25rem,1.2rem+4.2vw,5rem)] text-balance [overflow-wrap:anywhere]"
+            className="text-display mt-6 min-w-0 max-w-4xl text-section text-balance [overflow-wrap:anywhere]"
           >
             O que cada passagem somou.
           </h2>

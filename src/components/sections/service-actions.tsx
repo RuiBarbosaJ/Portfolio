@@ -4,7 +4,6 @@ import { Check, Plus } from "lucide-react";
 import { WhatsAppIcon } from "@/components/icons/brand-icons";
 import type { ServiceId } from "@/data/services";
 import { briefingStore, useBriefing } from "@/lib/briefing-store";
-import { cn } from "@/lib/cn";
 import { scrollToTarget } from "@/lib/scroll";
 import { whatsappUrl } from "@/lib/whatsapp";
 import { NEW_TAB_SUFFIX } from "@/components/ui/new-tab-hint";
@@ -13,15 +12,14 @@ interface ServiceActionsProps {
   serviceId: ServiceId;
   serviceTitle: string;
   whatsappMessage: string;
-  emphasis?: boolean;
 }
 
 /**
- * Ação dupla de cada serviço, numa linha só (rótulos curtos: cabem lado a lado a partir de 360px):
+ * Ação dupla de cada serviço, numa linha só (rótulos curtos: cabem lado a lado a partir de 320px):
  *  1) WhatsApp direto com mensagem do serviço
  *  2) Marca o serviço no configurador de orçamento (store compartilhado) e leva até ele
  */
-export function ServiceActions({ serviceId, serviceTitle, whatsappMessage, emphasis }: ServiceActionsProps) {
+export function ServiceActions({ serviceId, serviceTitle, whatsappMessage }: ServiceActionsProps) {
   const selected = useBriefing((state) => state.services.includes(serviceId));
 
   const selectInConfigurator = () => {
@@ -40,7 +38,7 @@ export function ServiceActions({ serviceId, serviceTitle, whatsappMessage, empha
         rel="noopener noreferrer"
         data-cursor="WHATSAPP"
         aria-label={`Falar no WhatsApp sobre ${serviceTitle}${NEW_TAB_SUFFIX}`}
-        className={cn("btn gap-2 px-3 sm:px-3.5 lg:px-5", emphasis ? "btn-primary" : "btn-ghost")}
+        className="btn btn-primary grow gap-2 px-3 sm:grow-0 sm:px-5"
       >
         <WhatsAppIcon size={16} />
         WhatsApp
@@ -50,12 +48,7 @@ export function ServiceActions({ serviceId, serviceTitle, whatsappMessage, empha
         onClick={selectInConfigurator}
         data-cursor="ORÇAMENTO"
         aria-label={`${selected ? "Já no orçamento" : "Pedir orçamento"}: ${serviceTitle}`}
-        className={cn(
-          "btn gap-2 px-3 sm:px-3.5 lg:px-5",
-          emphasis
-            ? "btn-ghost"
-            : cn("btn-quiet border hover:border-line-strong", selected ? "border-line-strong" : "border-line"),
-        )}
+        className="btn btn-ghost grow gap-2 px-3 sm:grow-0 sm:px-5"
       >
         {selected ? (
           <Check size={16} strokeWidth={1.5} aria-hidden="true" />
