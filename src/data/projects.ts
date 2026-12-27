@@ -239,7 +239,7 @@ export const projects: readonly Project[] = [
     solution:
       "Peças em destaque desde a primeira tela, busca pela cor da festa, passo a passo do sob medida e página de produto com as medidas à vista.",
     result:
-      "Proposta completa de nova cara, em computador e celular. A marca foi trocada por um nome genérico para preservar a loja.",
+      "Novo design completo, da página inicial à página de produto, em computador e celular. A marca foi trocada por um nome genérico para preservar a loja.",
     stack: ["UI/UX", "Direção de arte", "Design responsivo"],
     relatedServices: ["uiux", "ecommerce"],
     link: null,
