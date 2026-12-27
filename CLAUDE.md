@@ -89,6 +89,8 @@ nem tempo de casa; só o que cada passagem somou (pedido do Rui, dez/2026, subst
 "sem histórico de empresas"). O QA reprova se aparecer ano ou data na seção. Por isso `resume`
 segue `null`: o PDF do currículo lista as datas.
 
+**Sem cidade** em nenhum lugar do site, nem nos dados do Google (pedido do Rui, dez/2026; o QA confere).
+
 ## UX (não regredir)
 
 - **Menu sempre à vista**, sem botão de menu nem tela cheia: com até 3 itens, esconder só custa toques.
@@ -198,14 +200,14 @@ segue `null`: o PDF do currículo lista as datas.
   paisagem e em movimento; a bola grande só volta se ele pedir); nome (h1) em vidro por cima
   ("Liquid Glass" do iOS 26: recorte da mesma imagem + filtro `#glass-sm|md|lg`); foto redonda em cores
   sobre a borda; abaixo, tagline "Dev · AI Eng", o que ele faz (`profile.offer`, aprovado pelo Rui em
-  dez/2026: a 1ª tela não dizia o que ele vende), local + "Informações de contato" (→
+  dez/2026: a 1ª tela não dizia o que ele vende), "Informações de contato" (→
   `#contato-direto`), pílulas "Disponível para projetos" (→ `#orcamento`) e "Enviar mensagem"
   (WhatsApp; no celular, "Mensagem"), redes GitHub/LinkedIn/Instagram (`hero-social.tsx`) e bio curta
   (`Bio()`, texto do Rui).
   O layout interno segue a largura do **cartão** (container `profile`): banner 4:3 e tudo empilhado
-  (< 19,5rem) · cargo e o que ele faz ao lado da foto, local + contato numa linha (sem "— Brasil") e ações
+  (< 19,5rem) · cargo e o que ele faz ao lado da foto, contato embaixo e ações
   na largura toda, para a bio começar na 1ª tela (≥ 19,5rem, celulares a partir de ~350px) · banner 2,4:1
-  com tudo à direita da foto (≥ 32rem) · local completo, "Imperatriz, MA — Brasil" (≥ 40rem) · foto de
+  com tudo à direita da foto (≥ 32rem) · foto de
   10rem e banner com altura mínima de 17,5rem até chegar a 4:1 (≥ 42rem) · bio em coluna própria à
   direita (≥ 68rem) · telas baixas (deitado, até 40rem de altura: notebook com favoritos ou com zoom, celular deitado): banner
   entre 4:1 e 5:1 conforme a altura, nome numa linha, respiros menores e a foto subindo só um pouco

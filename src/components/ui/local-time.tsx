@@ -14,7 +14,7 @@ function subscribe(listener: () => void) {
   return () => window.clearInterval(id);
 }
 
-/** Hora local de Imperatriz (BRT). Só renderiza no cliente → sem mismatch. */
+/** Hora de Brasília (BRT). Só renderiza no cliente → sem mismatch. */
 export function LocalTime() {
   const time = useSyncExternalStore(
     subscribe,

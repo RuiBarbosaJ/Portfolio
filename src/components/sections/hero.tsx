@@ -157,7 +157,7 @@ function ProfilePhoto() {
 /**
  * Hero: cartão de perfil no formato do LinkedIn (pedido do Rui), na largura toda do conteúdo.
  * O banner traz a paisagem da capa dele, com o orbe de metal líquido no lugar do sol, e o nome em
- * vidro por cima; a foto fica sobre a borda e, abaixo, cargo, o que ele faz, local, ações e uma bio
+ * vidro por cima; a foto fica sobre a borda e, abaixo, cargo, o que ele faz, contato, ações e uma bio
  * curta. Pessoal: o que há de venda é uma linha só (`profile.offer`).
  */
 export function Hero() {
@@ -196,13 +196,7 @@ export function Hero() {
               <p className="profile-offer">{siteConfig.profile.offer}</p>
             </div>
 
-            {/* Flex: os espaços entre os itens não aparecem, mas separam o texto acessível */}
             <p className="profile-meta">
-              <span className="@[40rem]/profile:hidden">{siteConfig.location.shortLabel}</span>
-              <span className="hidden @[40rem]/profile:inline">{siteConfig.location.label}</span>{" "}
-              <span aria-hidden="true" className="profile-meta-dot text-subtle">
-                ·
-              </span>{" "}
               <a href="#contato-direto" className="bio-link inline-flex min-h-11 items-center">
                 Informações de contato
               </a>

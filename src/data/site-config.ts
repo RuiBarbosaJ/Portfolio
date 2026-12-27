@@ -41,17 +41,12 @@ export const siteConfig = {
     "desenvolvedor web",
     "UI/UX design",
     "automação com IA",
-    "Imperatriz MA",
     "Rui Barbosa",
   ],
+  /** Sem cidade em nenhum lugar do site (pedido do Rui, dez/2026): o atendimento é para todo o Brasil. */
   location: {
-    city: "Imperatriz",
-    state: "MA",
     country: "BR",
-    label: "Imperatriz, MA — Brasil",
-    /** No cartão do hero, no celular: cabe na mesma linha de "Informações de contato". */
-    shortLabel: "Imperatriz, MA",
-    coordinates: "05°31′S · 47°28′W",
+    label: "Brasil",
     timezone: "America/Fortaleza",
   },
   availability: {
