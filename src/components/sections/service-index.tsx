@@ -2,29 +2,13 @@
 
 import { ArrowRight, Check } from "lucide-react";
 import { useInView } from "motion/react";
-import { useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import { projects } from "@/data/projects";
 import { services, type Service, type ServiceId } from "@/data/services";
+import { useWide } from "@/hooks/use-wide";
 import { caseStore } from "@/lib/case-store";
 import { ServiceActions } from "./service-actions";
 import { ServiceDrawing } from "./service-drawing";
-
-/** Lista à esquerda e detalhe à direita, lado a lado. Mesmo corte do `.service-index` no globals.css. */
-const WIDE = "(min-width: 64rem)";
-
-function subscribeWide(onChange: () => void) {
-  const query = window.matchMedia(WIDE);
-  query.addEventListener("change", onChange);
-  return () => query.removeEventListener("change", onChange);
-}
-
-function useWide(): boolean {
-  return useSyncExternalStore(
-    subscribeWide,
-    () => window.matchMedia(WIDE).matches,
-    () => false,
-  );
-}
 
 /** O desenho faz a cena uma vez, quando aparece na tela, e descansa. */
 function ServiceFigure({ id }: { id: ServiceId }) {
@@ -102,7 +86,7 @@ function ServiceEntry({ service, open, locked, onToggle }: ServiceEntryProps) {
               aria-disabled={locked || undefined}
               data-cursor={open ? undefined : "VER SERVIÇO"}
               data-cursor-frame={`${base}-linha`}
-              className="service-toggle"
+              className="fold-toggle text-balance"
             >
               {service.title}
             </button>
@@ -111,7 +95,7 @@ function ServiceEntry({ service, open, locked, onToggle }: ServiceEntryProps) {
             “{service.quote}”
           </p>
         </div>
-        <span aria-hidden="true" className="service-sign" />
+        <span aria-hidden="true" className="fold-sign" />
         <ArrowRight aria-hidden="true" size={24} strokeWidth={1.5} className="service-arrow" />
       </div>
 

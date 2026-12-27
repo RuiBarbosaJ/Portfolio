@@ -157,8 +157,8 @@ function ProfilePhoto() {
 /**
  * Hero: cartão de perfil no formato do LinkedIn (pedido do Rui), na largura toda do conteúdo.
  * O banner traz a paisagem da capa dele, com o orbe de metal líquido no lugar do sol, e o nome em
- * vidro por cima; a foto fica sobre a borda e, abaixo, cargo, local, ações e uma bio curta.
- * Pessoal, não pitch.
+ * vidro por cima; a foto fica sobre a borda e, abaixo, cargo, o que ele faz, local, ações e uma bio
+ * curta. Pessoal: o que há de venda é uma linha só (`profile.offer`).
  */
 export function Hero() {
   // Banner em bitmap com hash (cache imutável) e pedido cedo: é fundo em CSS (o navegador só o
@@ -193,18 +193,20 @@ export function Hero() {
               <p className="text-[1.125rem] font-medium leading-snug text-fg md:text-[1.25rem]">
                 <Tagline />
               </p>
-              {/* Flex: os espaços entre os itens não aparecem, mas separam o texto acessível */}
-              <p className="profile-meta mt-1 leading-relaxed text-muted">
-                <span>{siteConfig.location.label}</span>{" "}
-                <span aria-hidden="true" className="profile-meta-dot mx-2 text-subtle">
-                  ·
-                </span>{" "}
-                <a href="#contato-direto" className="bio-link inline-flex min-h-11 items-center">
-                  Informações de contato
-                </a>
-              </p>
-
+              <p className="profile-offer">{siteConfig.profile.offer}</p>
             </div>
+
+            {/* Flex: os espaços entre os itens não aparecem, mas separam o texto acessível */}
+            <p className="profile-meta">
+              <span className="@[40rem]/profile:hidden">{siteConfig.location.shortLabel}</span>
+              <span className="hidden @[40rem]/profile:inline">{siteConfig.location.label}</span>{" "}
+              <span aria-hidden="true" className="profile-meta-dot text-subtle">
+                ·
+              </span>{" "}
+              <a href="#contato-direto" className="bio-link inline-flex min-h-11 items-center">
+                Informações de contato
+              </a>
+            </p>
 
             <div className="profile-actions">
               <a href="#orcamento" data-cursor="ORÇAMENTO" className="pill pill-solid">

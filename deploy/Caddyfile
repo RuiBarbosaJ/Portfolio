@@ -6,7 +6,7 @@
 # (SSL/TLS → Origin Server → Create Certificate), salvo fora do git em
 # deploy/certs/origin.pem e deploy/certs/origin.key — sem ACME/Let's Encrypt.
 #
-# SITE_DOMAIN vem do .env (ex.: ruibarbosa.com.br, sem https:// e sem barra).
+# SITE_DOMAIN vem do .env (ex.: ruibarbosadev.com.br, sem https:// e sem barra).
 
 {$SITE_DOMAIN}, www.{$SITE_DOMAIN} {
 	tls /etc/caddy/certs/origin.pem /etc/caddy/certs/origin.key

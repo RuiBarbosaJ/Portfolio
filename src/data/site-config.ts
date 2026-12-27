@@ -17,6 +17,9 @@ const siteUrl = customDomain || (vercelDomain ? `https://${vercelDomain}` : "htt
 /** true só quando o domínio próprio já foi configurado. */
 export const hasCustomDomain = Boolean(customDomain);
 
+/** O que o Rui faz, numa linha: 1ª tela do site e título da página (aba, Google e links compartilhados). */
+const offer = "Sites, lojas online e sistemas sob medida";
+
 export const siteConfig = {
   name: "Rui Barbosa",
   signature: "RUI BARBOSA",
@@ -24,7 +27,7 @@ export const siteConfig = {
   role: "Desenvolvedor web & criador de produtos digitais",
   url: siteUrl,
   locale: "pt-BR",
-  title: "Rui Barbosa — Sites, lojas online e sistemas sob medida",
+  title: `Rui Barbosa — ${offer}`,
   description:
     "Projeto e desenvolvo sites, lojas online e sistemas sob medida. Estética precisa, performance real em qualquer tela e estrutura pensada para transformar visita em cliente.",
   keywords: [
@@ -46,6 +49,8 @@ export const siteConfig = {
     state: "MA",
     country: "BR",
     label: "Imperatriz, MA — Brasil",
+    /** No cartão do hero, no celular: cabe na mesma linha de "Informações de contato". */
+    shortLabel: "Imperatriz, MA",
     coordinates: "05°31′S · 47°28′W",
     timezone: "America/Fortaleza",
   },
@@ -79,6 +84,8 @@ export const siteConfig = {
      * levam `lang: "en"` (o leitor de tela pronuncia em inglês — WCAG 3.1.2).
      */
     tagline: [{ text: "Dev" }, { text: "AI Eng", lang: "en" }] as ReadonlyArray<{ text: string; lang?: string }>,
+    /** Logo abaixo da tagline: quem chega sem conhecer o Rui entende na 1ª tela o que pode contratar. */
+    offer,
     /**
      * Foto redonda em /public, em cores (como no LinkedIn). Quadrada, rosto centralizado,
      * mín. 400×400 px. null = monograma (siteConfig.monogram) no lugar da foto.
@@ -91,11 +98,14 @@ export const siteConfig = {
    * (src/data/journey.ts). Para reativar, gere uma versão sem datas e aponte aqui.
    */
   resume: null as string | null,
-  /** Menu: no máximo 3 itens (pedido do Rui). `section` = id da seção que acende o item. */
+  /**
+   * Menu: no máximo 3 itens (pedido do Rui), na ordem da página. O contato é o botão "Pedir orçamento",
+   * ao lado. `section` = id da seção que acende o item.
+   */
   nav: [
+    { label: "Serviços", href: "#servicos", section: "servicos" },
     { label: "Projetos", href: "#projetos", section: "projetos" },
     { label: "Trajetória", href: "#trajetoria", section: "trajetoria" },
-    { label: "Contato", href: "#contato-direto", section: "contato" },
   ],
 } as const;
 

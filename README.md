@@ -34,13 +34,13 @@ Compose e pelo `scripts/deploy.sh`. Os caminhos A, B e C estão em "Deploy".
 
 | Variável | Onde | Quando usar |
 |---|---|---|
-| `NEXT_PUBLIC_SITE_URL` | todos | URL pública **sem barra final** (ex.: `https://ruibarbosa.com.br`). Usada em canonical, OpenGraph, sitemap e JSON-LD. Vazia → domínio de produção da Vercel; fora da Vercel → `http://localhost:3000` (no Caminho A, o overlay usa `https://` + `SITE_DOMAIN`). Entra no build: mudou, faça novo deploy. |
+| `NEXT_PUBLIC_SITE_URL` | todos | URL pública **sem barra final** (ex.: `https://ruibarbosadev.com.br`). Usada em canonical, OpenGraph, sitemap e JSON-LD. Vazia → domínio de produção da Vercel; fora da Vercel → `http://localhost:3000` (no Caminho A, o overlay usa `https://` + `SITE_DOMAIN`). Entra no build: mudou, faça novo deploy. |
 | `RESEND_API_KEY` | todos | ativa o envio do formulário por e-mail ([resend.com](https://resend.com)). Sem ela, o formulário avisa e oferece o mesmo briefing pelo WhatsApp (a API nunca responde 500). |
 | `CONTACT_TO_EMAIL` | todos | quem recebe os briefings (padrão: `ruibarbosadev@gmail.com`). |
 | `CONTACT_FROM_EMAIL` | todos | remetente. Sem domínio verificado no Resend use `onboarding@resend.dev`, que só entrega para o e-mail dono da conta Resend; com domínio verificado, um endereço desse domínio. |
 | `COMPOSE_FILE` | VPS | padrão do exemplo: `compose.yaml:compose.vps.yaml` (Caminho A, Traefik da VPS). Nos caminhos B e C, **apague ou comente a linha**: vazia, o Compose falha com `read …: is a directory`. |
 | `COMPOSE_PROFILES` | VPS | Caminho A: deixe comentada (o script recusa perfil junto com o overlay). Caminho B: `tunnel`. Caminho C: `proxy`. |
-| `SITE_DOMAIN` | VPS | domínio sem `https://` e sem barra (ex.: `ruibarbosa.com.br`). Caminho A (obrigatória): regras do Traefik para a raiz e 301 do `www`. Caminho C: domínio do Caddy. |
+| `SITE_DOMAIN` | VPS | domínio sem `https://` e sem barra (ex.: `ruibarbosadev.com.br`). Caminho A (obrigatória): regras do Traefik para a raiz e 301 do `www`. Caminho C: domínio do Caddy. |
 | `CLOUDFLARE_TUNNEL_TOKEN` | VPS | só no Caminho B: token do túnel próprio. É segredo. |
 | `WEB_PORT` | VPS | caminhos B e C: porta do app no `127.0.0.1` da VPS (padrão `3000`), só para diagnóstico. Sem efeito no Caminho A (nenhuma porta publicada). |
 
@@ -56,10 +56,10 @@ documentado em `src/lib/mailer.ts`.
 
 | Arquivo | Conteúdo |
 |---|---|
-| `src/data/site-config.ts` | nome, local, perfil do hero (`profile.tagline` e `profile.photo`: caminho da foto, hoje `/profile/photo.webp`; `null` mostra o monograma "RB"), títulos/SEO, WhatsApp, e-mail, Instagram, GitHub/LinkedIn, currículo (`resume: null` oculta o link), menu (máx. 3 itens; `section` = id da seção que acende o item) |
+| `src/data/site-config.ts` | nome, local, perfil do hero (`profile.tagline`; `offer`, o que ele faz, também no título do site; `profile.photo`: caminho da foto, hoje `/profile/photo.webp`; `null` mostra o monograma "RB"), títulos/SEO, WhatsApp, e-mail, Instagram, GitHub/LinkedIn, currículo (`resume: null` oculta o link), menu (máx. 3 itens; `section` = id da seção que acende o item) |
 | `src/data/services.ts` | serviços (lista e opções do configurador): `quote` = o problema na voz do cliente, `deliverables` = entregas em até ~35 letras, `goal` = objetivo que o serviço já responde no passo 2. O "Na prática" vem sozinho dos projetos com o serviço em `relatedServices`; sem nenhum, escreva um `example` |
 | `src/data/projects.ts` | cases, textos, tags, filtros e capas |
-| `src/data/journey.ts` | trajetória: experiência e formação, **sem datas** (o QA reprova anos) |
+| `src/data/journey.ts` | trajetória: experiência e formação, **sem datas** (o QA reprova anos). No celular, `gained` e `tags` abrem ao tocar |
 | `src/data/tools.ts` | ferramentas da faixa; o logo de cada uma vem de `public/icons/tools.svg` |
 | `src/data/briefing-options.ts` | opções de objetivo do configurador (passos: serviços → objetivo → seus dados) |
 
@@ -147,8 +147,8 @@ novo: ele usa os mesmos shaders e confere se o orbe parado é igual ao 1º quadr
 
 > **Antes de começar**
 >
-> - `ruibarbosa.com.br` é só um **exemplo** (o domínio ainda não foi comprado): troque pelo
->   domínio real em todos os passos.
+> - Os exemplos usam o domínio do site, `ruibarbosadev.com.br`. Em outro domínio, troque em todos os
+>   passos.
 > - Menus do Cloudflare conferidos na documentação oficial em 21/12/2026. O painel muda de nome
 >   com frequência; quando há um nome antigo conhecido, ele aparece como "antes: …".
 > - A VPS publica o branch que estiver em checkout (o clone pega o `main`). A v2, com
@@ -182,7 +182,7 @@ a renovação automática.
 ### A2. Levar o DNS para o Cloudflare
 
 1. Em [dash.cloudflare.com](https://dash.cloudflare.com), **na mesma conta do túnel da VPS**:
-   **Domains → Onboard a domain** (ou "Add a domain") → `ruibarbosa.com.br` → **Continue** →
+   **Domains → Onboard a domain** (ou "Add a domain") → `ruibarbosadev.com.br` → **Continue** →
    plano **Free**.
 2. Na revisão dos registros importados, apague qualquer A/AAAA/CNAME da raiz e do `www` (o túnel
    cria os dele no passo A6). Domínio recém-comprado normalmente não traz nenhum.
@@ -199,7 +199,7 @@ a renovação automática.
    transição completa, até ~3 h; o Cloudflare fala em até 24 h. Enquanto isso, siga com A3 a A6.
 
    ```bash
-   dig NS ruibarbosa.com.br +short   # deve listar os 2 servidores do Cloudflare
+   dig NS ruibarbosadev.com.br +short   # deve listar os 2 servidores do Cloudflare
    ```
 
 **DNSSEC:** no DNS do Registro.br ele é obrigatório e automático, e o próprio Registro.br remove a
@@ -256,12 +256,12 @@ nano .env
 Confira ou preencha estas linhas (o resto pode ficar como veio do exemplo):
 
 ```dotenv
-NEXT_PUBLIC_SITE_URL=https://ruibarbosa.com.br
+NEXT_PUBLIC_SITE_URL=https://ruibarbosadev.com.br
 RESEND_API_KEY=
 CONTACT_TO_EMAIL=ruibarbosadev@gmail.com
 CONTACT_FROM_EMAIL="Portfólio Rui Barbosa <onboarding@resend.dev>"
 COMPOSE_FILE=compose.yaml:compose.vps.yaml
-SITE_DOMAIN=ruibarbosa.com.br
+SITE_DOMAIN=ruibarbosadev.com.br
 ```
 
 - `COMPOSE_FILE` já vem assim do exemplo. Deixe a linha `# COMPOSE_PROFILES=…` **comentada**:
@@ -299,8 +299,8 @@ VPS → aba **Routes** → **Add route → Published application** (antes: aba *
 
 | Hostname | Service URL |
 |---|---|
-| subdomínio vazio + domínio `ruibarbosa.com.br` | `http://traefik:80` |
-| subdomínio `www` + domínio `ruibarbosa.com.br` | `http://traefik:80` |
+| subdomínio vazio + domínio `ruibarbosadev.com.br` | `http://traefik:80` |
+| subdomínio `www` + domínio `ruibarbosadev.com.br` | `http://traefik:80` |
 
 - No formulário antigo, o serviço vem em dois campos: **Type** `HTTP` e **URL** `traefik:80`.
 - O painel cria sozinho os CNAMEs (proxied) para o túnel; confira em **DNS → Records**.
@@ -334,14 +334,14 @@ VPS → aba **Routes** → **Add route → Published application** (antes: aba *
   [Verificação de registros DS](https://registro.br/tecnologia/ferramentas/verificacao-de-ds/).
   DS errado tira o domínio do ar para quem valida DNSSEC: na dúvida, deixe sem.
 - **Google Search Console** (opcional): verificação por registro TXT (crie em **DNS → Records**)
-  e envio de `https://ruibarbosa.com.br/sitemap.xml`.
+  e envio de `https://ruibarbosadev.com.br/sitemap.xml`.
 
 ### A8. Conferências (do seu computador)
 
 ```bash
-D=ruibarbosa.com.br
+D=ruibarbosadev.com.br
 curl -s -o /dev/null -w '%{http_code}\n' "https://$D/"                       # 200
-curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' "https://www.$D/"    # 301 https://ruibarbosa.com.br/
+curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' "https://www.$D/"    # 301 https://ruibarbosadev.com.br/
 curl -s "https://$D/api/health"                                             # {"ok":true,"version":"<hash>",...}
 curl -s "https://$D/" | grep -o 'https://wa.me/[0-9]*' | sort -u            # https://wa.me/5599991722391
 curl -s "https://$D/" | grep -c -E 'data-cfemail|email-decode|rocket-loader' # 0
@@ -359,8 +359,8 @@ curl -s "https://$D/" | grep -c -E 'data-cfemail|email-decode|rocket-loader' # 0
 
 ### A9. E-mail com o domínio (Resend)
 
-1. [resend.com](https://resend.com) → **Domains → Add Domain** → `ruibarbosa.com.br` (ou um
-   subdomínio, como o Resend recomenda, ex.: `mail.ruibarbosa.com.br`).
+1. [resend.com](https://resend.com) → **Domains → Add Domain** → `ruibarbosadev.com.br` (ou um
+   subdomínio, como o Resend recomenda, ex.: `mail.ruibarbosadev.com.br`).
 2. Registros DNS: o mais fácil é o botão **Sign in to Cloudflare** do Resend, que cria tudo
    sozinho. Manual: no Cloudflare, **DNS → Records → Add record**, crie **exatamente** os registros
    da aba **Records** do Resend (em geral MX e TXT em `send` e TXT em `resend._domainkey`), com o
@@ -371,11 +371,11 @@ curl -s "https://$D/" | grep -c -E 'data-cfemail|email-decode|rocket-loader' # 0
 
    ```dotenv
    RESEND_API_KEY=re_...
-   CONTACT_FROM_EMAIL="Rui Barbosa <contato@ruibarbosa.com.br>"
+   CONTACT_FROM_EMAIL="Rui Barbosa <contato@ruibarbosadev.com.br>"
    ```
 
-   O remetente precisa ser do domínio verificado (verificou `mail.ruibarbosa.com.br`? use
-   `contato@mail.ruibarbosa.com.br`).
+   O remetente precisa ser do domínio verificado (verificou `mail.ruibarbosadev.com.br`? use
+   `contato@mail.ruibarbosadev.com.br`).
 5. `./scripts/deploy.sh --no-pull` e envie um briefing de teste pelo site.
 
 ### A10. Atualizar e voltar versão
@@ -421,7 +421,7 @@ Rode os comandos na pasta do projeto (`cd /srv/projetos/portfolio`). Vale para o
   Com túnel, quem força HTTPS é o **Always Use HTTPS**; no Caminho C, use **Full (strict)**, nunca
   *Flexible*.
 - **Domínio não abre (`DNS_PROBE_FINISHED_NXDOMAIN`)** — ainda não está **Active** ou os
-  nameservers estão errados: `dig NS ruibarbosa.com.br +short` (passo A2).
+  nameservers estão errados: `dig NS ruibarbosadev.com.br +short` (passo A2).
 - **Erro de certificado logo depois de ativar** — o certificado do Cloudflare sai de 15 min a 24 h
   após a ativação (status em **SSL/TLS → Edge Certificates**).
 - **Site sem estilo (HTML sem CSS/JS)** — HTML velho em cache, apontando para outro build. Remova
@@ -498,7 +498,7 @@ Só em **outra** VPS: abre 80/443, o que não pode acontecer na VPS atual. O ser
 3. **DNS → Records:** registros A da raiz e do `www` → IP da VPS, ambos **Proxied** (nuvem
    laranja). **SSL/TLS:** **Full (strict)** (com *Flexible* entra em loop) e os ajustes do A7.
 4. `.env`: sem a linha `COMPOSE_FILE`, com `COMPOSE_PROFILES=proxy` e
-   `SITE_DOMAIN=ruibarbosa.com.br`. Libere 80/443 (`sudo ufw allow 80,443/tcp`) e rode
+   `SITE_DOMAIN=ruibarbosadev.com.br`. Libere 80/443 (`sudo ufw allow 80,443/tcp`) e rode
    `./scripts/deploy.sh`.
 5. **Atenção:** portas publicadas pelo Docker **ignoram o UFW**. O 80/443 fica aberto para
    qualquer IP, e quem acessa direto pode forjar `CF-Connecting-IP` e burlar o rate limit. Aceite
@@ -507,7 +507,7 @@ Só em **outra** VPS: abre 80/443, o que não pode acontecer na VPS atual. O ser
      `deploy/Caddyfile` (CA de origin-pull em `deploy/certs/`, ligar **SSL/TLS → Origin Server →
      Authenticated Origin Pulls** e ativar o bloco `client_auth`, editado no seu computador, com
      push e deploy). Teste:
-     `curl -skI --resolve ruibarbosa.com.br:443:IP_DA_VPS https://ruibarbosa.com.br` precisa
+     `curl -skI --resolve ruibarbosadev.com.br:443:IP_DA_VPS https://ruibarbosadev.com.br` precisa
      **falhar**. O certificado global só prova que a conexão veio da rede do Cloudflare; para algo
      mais rígido, use AOP por zona com certificado próprio.
    - **Cadeia `DOCKER-USER`:** regras de iptables aceitando só os
@@ -615,12 +615,12 @@ Porta 3100 ocupada? Use outra no `next start` e no `BASE_URL`: o QA recusa um se
 seja o desta build.
 
 A suíte valida console limpo, overflow, o cartão de perfil do hero (nome em vidro inteiro no
-primeiro viewport, dentro do banner e sem colidir com a foto; foto, tagline, botões, redes, link de
-contato e banner WebP pré-carregado), o orbe de metal líquido (WebGL no desktop e no celular, no
+primeiro viewport, dentro do banner e sem colidir com a foto; foto, tagline, o que ele faz, botões, redes,
+link de contato e banner WebP pré-carregado), o orbe de metal líquido (WebGL no desktop e no celular, no
 lugar do sol do banner e em movimento), menu (até 3 itens) e botão principal sempre à vista, inclusive
 com a fonte do aparelho ampliada (130% e 200%, sem texto cortado), a 1ª tela de 11 tamanhos de
 celular, tablet, notebook e Full HD, "Pedir orçamento" caindo nas opções do formulário, trajetória sem
-datas, faixa de ferramentas, cursor, configurador, link do WhatsApp, fallback da API, drawer, touch targets, alto contraste
+datas e curta no celular, faixa de ferramentas, cursor, configurador, link do WhatsApp, fallback da API, drawer, touch targets, alto contraste
 (`prefers-contrast` e `forced-colors`), reduced motion e 404. Screenshots e `report.json`
 ficam em `qa-artifacts/`. Protocolo completo: `.claude/skills/cross-device-webgl-qa/SKILL.md`.
 

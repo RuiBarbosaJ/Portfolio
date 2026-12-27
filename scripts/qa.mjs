@@ -223,13 +223,14 @@ async function cutText(page, root = "body") {
   }, root);
 }
 
-/** Palavras partidas no meio nos títulos de seção e nos nomes dos serviços: não corta nada, mas fica feio. */
+/** Palavras partidas no meio no cartão, nos títulos, nos serviços e na trajetória: não corta nada, mas fica feio. */
 async function brokenWords(page) {
   return page.evaluate(() => {
     const broken = [];
-    for (const title of document.querySelectorAll("main h2, #servicos h3")) {
+    for (const title of document.querySelectorAll("#top .profile-body, main h2, #servicos h3, #trajetoria .journey-group")) {
       const walker = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
       for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (node.parentElement.closest("[aria-hidden='true'], .sr-only")) continue;
         for (const word of node.nodeValue.matchAll(/[\p{L}\d]+/gu)) {
           const range = document.createRange();
           range.setStart(node, word.index);
@@ -281,9 +282,12 @@ async function layoutIssues(page, root = "main") {
   }, root);
 }
 
-/** Abre os serviços fechados. No celular ficam os seis abertos; no computador, só o último (é um por vez). */
-async function openServices(page) {
-  const toggles = page.locator("#servicos h3 button");
+/**
+ * Abre o que está fechado em Serviços e na Trajetória. No celular fica tudo aberto; no computador, só o
+ * último serviço (é um por vez) e a trajetória, que lá nunca fecha.
+ */
+async function openLists(page) {
+  const toggles = page.locator("#servicos h3 button, #trajetoria button[aria-expanded]");
   for (let i = 0; i < (await toggles.count()); i += 1) {
     if ((await toggles.nth(i).getAttribute("aria-expanded")) === "false") await toggles.nth(i).click();
   }
@@ -356,6 +360,61 @@ async function serviceList(page) {
   await page.waitForTimeout(700);
   expectOpen("ao voltar", await read(), [1]);
   return { rows: start.rows.map(({ name, quote }) => `${name}: ${quote}`), issues };
+}
+
+/**
+ * Trajetória. Celular: à vista ficam cargo e lugar, só a 1ª passagem vem aberta, tocar em outra mostra o texto
+ * dela sem mexer em nada acima, e a seção não passa de 2,6 telas (aberta, eram 3,5). Computador: tudo aberto,
+ * sem botão.
+ */
+async function journeyFolds(page) {
+  const read = () =>
+    page.evaluate(() => {
+      const section = document.querySelector("#trajetoria");
+      return {
+        wide: window.matchMedia("(min-width: 64rem)").matches,
+        screens: Number((section.getBoundingClientRect().height / window.innerHeight).toFixed(1)),
+        folds: [...section.querySelectorAll(".journey-head")].map((head) => {
+          const toggle = head.querySelector("button");
+          const detail = head.nextElementSibling;
+          return {
+            title: head.querySelector("p").textContent.trim(),
+            button: Boolean(toggle),
+            open: toggle?.getAttribute("aria-expanded") === "true",
+            controls: !toggle || toggle.getAttribute("aria-controls") === detail.id,
+            shown: detail.checkVisibility(),
+            pageTop: Math.round(head.getBoundingClientRect().top + window.scrollY),
+          };
+        }),
+      };
+    });
+  const start = await read();
+  const issues = [];
+  if (start.folds.length < 6) issues.push(`só ${start.folds.length} passagens com texto`);
+  if (start.wide) {
+    const hidden = start.folds.filter((fold) => fold.button || !fold.shown);
+    if (hidden.length > 0) issues.push(`no computador, fechadas ou com botão: ${hidden.map((fold) => fold.title).join(", ")}`);
+    return { screens: start.screens, issues };
+  }
+
+  const expectOpen = (step, state, expected) => {
+    const opened = state.folds.flatMap((fold, index) => (fold.open ? [index + 1] : []));
+    if (opened.join() !== expected.join()) issues.push(`${step}: abertas [${opened}], esperado [${expected}]`);
+    const wrong = state.folds.filter((fold) => !fold.button || !fold.controls || fold.shown !== fold.open);
+    if (wrong.length > 0) issues.push(`${step}: texto não acompanha o botão em ${wrong.map((fold) => fold.title).join(", ")}`);
+  };
+  expectOpen("no início", start, [1]);
+  if (start.screens > 2.6) issues.push(`seção com ${start.screens} telas`);
+  const third = page.locator("#trajetoria button[aria-expanded]").nth(2);
+  await third.click();
+  await page.waitForTimeout(1200); // rolagem até o texto + entrada
+  const after = await read();
+  expectOpen("ao tocar na 3ª", after, [1, 3]);
+  if (after.folds[2].pageTop !== start.folds[2].pageTop) issues.push(`a linha tocada andou ${after.folds[2].pageTop - start.folds[2].pageTop}px`);
+  await third.click();
+  await page.waitForTimeout(400);
+  expectOpen("ao tocar de novo", await read(), [1]);
+  return { screens: start.screens, issues };
 }
 
 /** Avança o configurador até o último passo (o "Próximo" some nele), seja qual for a quantidade. */
@@ -491,8 +550,9 @@ async function headerState(page) {
       share: fixed ? Math.round((barBottom / window.innerHeight) * 100) : 0,
       covers: window.scrollY < 1 ? Math.max(0, Math.round(barBottom - cardTop)) : 0,
       hasName: /rui barbosa/i.test(bar.textContent ?? ""),
-      navItems: bar.querySelectorAll("nav li").length,
+      navItems: [...bar.querySelectorAll("nav li")].filter((item) => item.getClientRects().length > 0).length,
       links: visible.map((link) => link.innerText.split("\n")[0].trim()),
+      // o botão ou, sem espaço para ele (letra muito ampliada), o link "Orçamento"
       cta: visible.some((link) => link.getAttribute("href") === "#orcamento"),
       inside: rects.every((rect) => rect.left >= -1 && rect.right <= width + 1),
       oneLine: rects.every((rect) => Math.abs(rect.top + rect.height / 2 - (rects[0].top + rects[0].height / 2)) < 4),
@@ -504,8 +564,9 @@ async function headerState(page) {
   const issues = [
     state.hasName && "nome no header",
     state.navItems > 3 && `${state.navItems} itens no menu`,
-    // Projetos, Trajetória e o caminho para o contato: o botão ou, sem espaço para ele, "Contato"
-    state.links.length < 3 && `só ${state.links.join(", ") || "vazio"} à vista`,
+    // Serviços e Projetos em qualquer tela, sempre com o caminho para o orçamento
+    !["Serviços", "Projetos"].every((label) => state.links.includes(label)) && `só ${state.links.join(", ") || "vazio"} à vista`,
+    !state.cta && "sem o caminho para o orçamento",
     !state.inside && "item fora da tela",
     state.fixed && !state.oneLine && "fixa e quebrada em mais de uma linha",
     state.share > 25 && `barra fixa ocupa ${state.share}% da tela`,
@@ -715,6 +776,7 @@ async function runViewport(browser, viewport) {
       tagline: document.querySelector("#top .profile-info > p")?.textContent?.trim() ?? null,
       // "AI Eng" é inglês numa página pt-BR (WCAG 3.1.2)
       taglineEnglish: document.querySelector('#top .profile-info > p [lang="en"]')?.textContent ?? null,
+      offer: document.querySelector("#top .profile-offer")?.textContent.trim() ?? null,
       photo: photo && { alt: photo.getAttribute("alt"), loaded: photo.complete && photo.naturalWidth > 0, src: photo.currentSrc },
       glass: {
         filter,
@@ -735,10 +797,11 @@ async function runViewport(browser, viewport) {
     profile.name === "Rui Barbosa" &&
       profile.tagline === "Dev · AI Eng" &&
       profile.taglineEnglish === "AI Eng" &&
+      profile.offer === "Sites, lojas online e sistemas sob medida" &&
       profile.photo?.loaded &&
       profile.photo.alt === "Foto de Rui Barbosa",
-    'cartão de perfil: nome, "Dev · AI Eng" (lang="en" no inglês) e foto carregada',
-    `cartão: ${JSON.stringify({ name: profile.name, tagline: profile.tagline, taglineEnglish: profile.taglineEnglish, photo: profile.photo })}`,
+    'cartão de perfil: nome, "Dev · AI Eng" (lang="en" no inglês), o que ele faz e foto carregada',
+    `cartão: ${JSON.stringify({ name: profile.name, tagline: profile.tagline, taglineEnglish: profile.taglineEnglish, offer: profile.offer, photo: profile.photo })}`,
   );
   // background-clip vem 1 valor por camada de fundo ("text" ou "text, text")
   const clipLayers = (profile.glass.clip ?? "").split(",").map((layer) => layer.trim());
@@ -802,9 +865,9 @@ async function runViewport(browser, viewport) {
   run.checks.header = header.state;
   check(
     scope,
-    header.issues.length === 0 && header.state.cta,
+    header.issues.length === 0,
     `header sem o nome, com menu e botão à vista (${header.state.links.join(" | ")})`,
-    `header: ${header.issues.join(", ") || "sem o botão principal"} — ${JSON.stringify(header.state)}`,
+    `header: ${header.issues.join(", ")} — ${JSON.stringify(header.state)}`,
   );
   run.checks.navCurrent = { "#top": await currentNavItem(page) };
 
@@ -842,10 +905,10 @@ async function runViewport(browser, viewport) {
   check(
     scope,
     current["#top"] === null &&
-      current["#servicos"] === null &&
+      current["#servicos"] === "Serviços" &&
       current["#projetos"] === "Projetos" &&
       current["#trajetoria"] === "Trajetória" &&
-      current["#orcamento"] === "Contato",
+      current["#orcamento"] === null,
     "menu acende o item da seção em leitura",
     `item aceso por seção: ${JSON.stringify(current)}`,
   );
@@ -857,6 +920,14 @@ async function runViewport(browser, viewport) {
     return { groups: document.querySelectorAll("#trajetoria .journey-group").length, dates };
   });
   check(scope, run.checks.journey.groups >= 4 && run.checks.journey.dates.length === 0, "trajetória sem datas", `trajetória: ${JSON.stringify(run.checks.journey)}`);
+
+  const folds = await journeyFolds(page);
+  check(
+    scope,
+    folds.issues.length === 0,
+    scope === "desktop" ? "trajetória toda aberta no computador" : `trajetória curta no celular (${folds.screens} telas), abre ao tocar`,
+    `trajetória: ${folds.issues.join("; ")}`,
+  );
 
   // Faixa de ferramentas: todo <use> aponta para um símbolo que existe no sprite
   run.checks.toolSprite = await page.evaluate(async () => {
@@ -1038,8 +1109,8 @@ async function runViewport(browser, viewport) {
   );
   run.screenshots.push(await shot(page, "10-pedir-orcamento", scope));
 
-  // 10) Touch targets (com os serviços abertos)
-  await openServices(page);
+  // 10) Touch targets (com serviços e trajetória abertos)
+  await openLists(page);
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   const small = await smallTouchTargets(page);
   run.checks.smallTouchTargets = small;
@@ -1065,7 +1136,7 @@ async function runNarrow(browser) {
   const page = await context.newPage();
   await page.goto(`${BASE_URL}/?tier=low`, { waitUntil: "networkidle" });
   await page.waitForTimeout(800);
-  await openServices(page);
+  await openLists(page);
   const home = await horizontalOverflow(page);
   check("narrow", home.overflow <= 1, "zero overflow em 320px", `overflow 320px: ${home.overflow}px → ${home.offenders.join(", ")}`);
   const clippedNarrow = await clippedLabels(page);
@@ -1113,7 +1184,7 @@ async function runLargeFont(browser, { width, height, font }) {
   };
   issues.push(...(await headerState(page)).issues.map((issue) => `header: ${issue}`));
   await shot(page, `02-fonte-${font}-${width}`, "narrow");
-  await openServices(page);
+  await openLists(page);
   await measure("página");
   const broken = await brokenWords(page);
   if (broken.length > 0) issues.push(`palavra partida no meio: ${broken.join(", ")}`);
@@ -1157,6 +1228,7 @@ async function runScreens(browser) {
     const orb = await orbPlacement(page);
     const fold = await page.evaluate(() => ({
       card: document.querySelector("#top .profile-card").getBoundingClientRect().bottom - window.innerHeight,
+      offer: document.querySelector("#top .profile-offer").getBoundingClientRect().bottom - window.innerHeight,
       actions: document.querySelector("#top .profile-actions").getBoundingClientRect().bottom - window.innerHeight,
       strip: document.querySelector("#top").nextElementSibling.getBoundingClientRect().bottom - window.innerHeight,
       // fim da 1ª linha da bio
@@ -1171,16 +1243,16 @@ async function runScreens(browser) {
       ...name.issues.map((issue) => `nome ${issue}`),
       ...orb.issues.map((issue) => `orbe ${issue}`),
       ...bar.issues.map((issue) => `header: ${issue}`),
-      !bar.state.cta && "header sem o botão principal",
+      fold.offer > 1 && `"Sites, lojas online…" passa ${Math.round(fold.offer)}px da 1ª tela`,
       screen.fold === "bio" && fold.bio > 1 && `bio começa ${Math.round(fold.bio)}px abaixo da 1ª tela`,
       screen.fold === "card" && fold.card > 1 && `cartão passa ${Math.round(fold.card)}px da 1ª tela`,
       screen.fold === "actions" && fold.actions > 1 && `botões passam ${Math.round(fold.actions)}px da 1ª tela`,
       screen.fold === "strip" && Math.abs(fold.strip) > 1 && `faixa de ferramentas a ${Math.round(fold.strip)}px do fim da 1ª tela`,
     ].filter(Boolean);
-    check("screens", issues.length === 0, `${screen.name} (${size}): nome na 1ª tela, orbe no lugar, header completo e zero overflow`, `${screen.name} (${size}): ${issues.join("; ")}`);
+    check("screens", issues.length === 0, `${screen.name} (${size}): nome e o que ele faz na 1ª tela, orbe no lugar, header completo e zero overflow`, `${screen.name} (${size}): ${issues.join("; ")}`);
     await shot(page, `${screen.width}x${screen.height}`, "screens");
 
-    await openServices(page);
+    await openLists(page);
     if (screen.width >= 360) {
       const wrapped = await layoutIssues(page);
       await goToLastStep(page);
