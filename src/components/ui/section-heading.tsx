@@ -24,7 +24,7 @@ export function SectionHeading({ index, label, title, intro, id, className }: Se
         </p>
         <h2
           id={id}
-          className="text-display mt-6 text-[clamp(2.25rem,1.2rem+4.2vw,5rem)] text-balance"
+          className="text-display mt-6 text-section text-balance"
         >
           {title}
         </h2>

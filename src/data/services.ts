@@ -1,12 +1,3 @@
-import {
-  Bot,
-  LayoutDashboard,
-  MonitorSmartphone,
-  PenTool,
-  Shapes,
-  ShoppingBag,
-  type LucideIcon,
-} from "lucide-react";
 import type { GoalId } from "@/data/briefing-options";
 
 export type ServiceId =
@@ -17,23 +8,21 @@ export type ServiceId =
   | "branding"
   | "automation";
 
-/**
- * Dica de layout para o grid bento (a seção decide as classes):
- * - flagship: card principal em largura total
- * - wide: ocupa 2/3 da linha no desktop
- * - regular: 1/3 da linha no desktop
- */
-export type ServiceSize = "flagship" | "wide" | "regular";
-
 export interface Service {
   id: ServiceId;
   title: string;
   /** Nome curto usado nos chips do configurador e no briefing. */
   shortTitle: string;
+  /** O problema na voz do cliente: é por ela que ele se reconhece na lista. Sem aspas (a seção põe). */
+  quote: string;
   description: string;
+  /** O que o cliente recebe, em palavras dele (sem termo técnico) e em até ~35 letras: uma linha cada. */
   deliverables: readonly string[];
-  icon: LucideIcon;
-  size: ServiceSize;
+  /**
+   * Exemplo escrito do "Na prática", só para o serviço que ainda não tem case. Os outros listam sozinhos
+   * os projetos prontos que têm este serviço em `relatedServices` (projects.ts).
+   */
+  example?: string;
   /** Mensagem pré-preenchida do botão de WhatsApp deste serviço. */
   whatsappMessage: string;
   /**
@@ -43,33 +32,37 @@ export interface Service {
   goal?: GoalId;
 }
 
+/** A ordem é a da lista: o 1º é o serviço principal e já vem aberto. */
 export const services: readonly Service[] = [
   {
     id: "sites",
-    title: "Criação de Sites & Landing Pages Sob Medida",
+    title: "Criação de Sites & Landing Pages",
     shortTitle: "Site / Landing page",
+    quote: "Minha empresa só tem Instagram.",
     description:
       "Design exclusivo, animações fluidas e carregamento instantâneo para posicionar sua marca e gerar clientes.",
     deliverables: [
       "Layout exclusivo, sem template",
+      "Rápido e pronto para o Google",
       "Animações fluidas e leves",
-      "SEO técnico e carregamento rápido",
-      "Integração com WhatsApp e métricas",
+      "Botão de WhatsApp e métricas",
     ],
-    icon: MonitorSmartphone,
-    size: "flagship",
+    example: "este site, do desenho ao código.",
     whatsappMessage:
       "Olá, Rui! Vim pelo seu site e quero um *site / landing page sob medida*. Podemos conversar?",
   },
   {
     id: "ecommerce",
-    title: "Lojas Online (E-commerce Sob Medida)",
+    title: "Lojas Online",
     shortTitle: "Loja online",
+    quote: "Vendo pelo Direct e perco pedido.",
     description:
       "Vitrine rápida no celular, checkout direto (WhatsApp ou gateway) e painel próprio de estoque e vendas.",
-    deliverables: ["Catálogo e checkout", "Painel de estoque", "WhatsApp ou gateway"],
-    icon: ShoppingBag,
-    size: "wide",
+    deliverables: [
+      "WhatsApp ou pagamento no site",
+      "Você cadastra peças, preços e fotos",
+      "Banners com a cara da sua marca",
+    ],
     whatsappMessage:
       "Olá, Rui! Vim pelo seu site e quero uma *loja online sob medida*. Podemos conversar?",
     goal: "loja-online",
@@ -78,11 +71,14 @@ export const services: readonly Service[] = [
     id: "systems",
     title: "Sistemas Web & SaaS",
     shortTitle: "Sistema / SaaS",
+    quote: "Controlo tudo na planilha.",
     description:
       "Plataformas internas, dashboards e automações sob demanda para substituir planilhas e processos travados.",
-    deliverables: ["Dashboards", "Multiusuário", "Integrações via API"],
-    icon: LayoutDashboard,
-    size: "regular",
+    deliverables: [
+      "Painel com os números do negócio",
+      "Acesso para cada pessoa da equipe",
+      "Ligado aos sistemas que você já usa",
+    ],
     whatsappMessage:
       "Olá, Rui! Vim pelo seu site e preciso de um *sistema web / SaaS sob medida*. Podemos conversar?",
     goal: "sistema-saas",
@@ -91,36 +87,45 @@ export const services: readonly Service[] = [
     id: "uiux",
     title: "UI/UX Design",
     shortTitle: "UI/UX design",
+    quote: "Meu site parou no tempo.",
     description:
       "Interfaces minimalistas, claras e projetadas para aumentar conversão e retenção.",
-    deliverables: ["Wireframes", "Protótipo navegável", "Design system"],
-    icon: PenTool,
-    size: "regular",
+    deliverables: [
+      "Protótipo clicável antes do código",
+      "Telas para computador e celular",
+      "Padrão para as próximas telas",
+    ],
     whatsappMessage:
       "Olá, Rui! Vim pelo seu site e quero um projeto de *UI/UX design*. Podemos conversar?",
   },
   {
     id: "branding",
-    title: "Identidade Visual & Direção Digital",
+    title: "Identidade Visual",
     shortTitle: "Identidade visual",
+    quote: "Cada post parece de uma marca diferente.",
     description:
       "Sistema visual coeso para sua marca transmitir autoridade em qualquer ponto de contato.",
-    deliverables: ["Logo e tipografia", "Paleta e grid", "Guia de marca"],
-    icon: Shapes,
-    size: "regular",
+    deliverables: [
+      "Logo, letras e cores",
+      "Guia para usar a marca sem errar",
+      "Banners e peças para a sua loja",
+    ],
     whatsappMessage:
       "Olá, Rui! Vim pelo seu site e quero trabalhar a *identidade visual* da minha marca. Podemos conversar?",
     goal: "design-ia",
   },
   {
     id: "automation",
-    title: "Automações & Engenharia com IA",
+    title: "Automações com IA",
     shortTitle: "Automação com IA",
+    quote: "Respondo a mesma pergunta o dia todo.",
     description:
       "Fluxos inteligentes, atendimento automatizado no WhatsApp e integrações sob medida.",
-    deliverables: ["Bots de WhatsApp", "Fluxos automáticos", "Integrações com IA"],
-    icon: Bot,
-    size: "regular",
+    deliverables: [
+      "Agendamento 24h pelo WhatsApp",
+      "Respostas automáticas com IA",
+      "Tarefas repetidas feitas sozinhas",
+    ],
     whatsappMessage:
       "Olá, Rui! Vim pelo seu site e quero *automatizar processos com IA*. Podemos conversar?",
     goal: "design-ia",

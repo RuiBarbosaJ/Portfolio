@@ -23,8 +23,9 @@ export default function NotFound() {
         className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_top,#000_0%,rgb(0_0_0/0.85)_38%,transparent_75%)] wide:bg-[linear-gradient(to_right,#000_0%,rgb(0_0_0/0.8)_40%,transparent_75%)]"
       />
 
+      {/* prefetch={false}: a pré-busca da home traria junto o banner dela, que aqui não aparece (aviso no console). */}
       <header className="container-x flex h-20 items-center justify-between pt-3">
-        <Link href="/" className="label-mono inline-flex min-h-11 items-center text-[0.75rem] tracking-[0.22em] text-fg">
+        <Link href="/" prefetch={false} className="label-mono inline-flex min-h-11 items-center text-[0.75rem] tracking-[0.22em] text-fg">
           {siteConfig.signature}
         </Link>
         <span className="label-mono text-subtle">Erro 404</span>
@@ -42,7 +43,7 @@ export default function NotFound() {
           Esta página saiu de órbita. O endereço pode ter mudado ou nunca ter existido.
         </p>
         <div className="mt-10 flex flex-wrap gap-3">
-          <Link href="/" className="btn btn-primary btn-lg">
+          <Link href="/" prefetch={false} className="btn btn-primary btn-lg">
             <ButtonLabel>Voltar ao início</ButtonLabel>
           </Link>
           <a

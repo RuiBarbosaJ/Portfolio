@@ -57,8 +57,11 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-/** Sem JS: conteúdo com reveal nunca fica invisível. */
-const noScriptStyles = "<style>[data-reveal]{opacity:1!important;transform:none!important}</style>";
+/** Sem JS: conteúdo com reveal nunca fica invisível e os serviços aparecem todos abertos. */
+const noScriptStyles =
+  "<style>[data-reveal]{opacity:1!important;transform:none!important}" +
+  ".service-index{display:block!important}.service-panel{display:block!important;visibility:visible!important}" +
+  ".service-figure:empty{display:none}.drawing *{animation:none!important}</style>";
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (

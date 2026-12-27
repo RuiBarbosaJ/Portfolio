@@ -57,7 +57,7 @@ documentado em `src/lib/mailer.ts`.
 | Arquivo | Conteúdo |
 |---|---|
 | `src/data/site-config.ts` | nome, local, perfil do hero (`profile.tagline` e `profile.photo`: caminho da foto, hoje `/profile/photo.webp`; `null` mostra o monograma "RB"), títulos/SEO, WhatsApp, e-mail, Instagram, GitHub/LinkedIn, currículo (`resume: null` oculta o link), menu (máx. 3 itens; `section` = id da seção que acende o item) |
-| `src/data/services.ts` | serviços (cards e opções do configurador; `goal` = objetivo que o serviço já responde no passo 2) |
+| `src/data/services.ts` | serviços (lista e opções do configurador): `quote` = o problema na voz do cliente, `deliverables` = entregas em até ~35 letras, `goal` = objetivo que o serviço já responde no passo 2. O "Na prática" vem sozinho dos projetos com o serviço em `relatedServices`; sem nenhum, escreva um `example` |
 | `src/data/projects.ts` | cases, textos, tags, filtros e capas |
 | `src/data/journey.ts` | trajetória: experiência e formação, **sem datas** (o QA reprova anos) |
 | `src/data/tools.ts` | ferramentas da faixa; o logo de cada uma vem de `public/icons/tools.svg` |

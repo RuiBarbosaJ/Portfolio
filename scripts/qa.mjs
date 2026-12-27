@@ -154,7 +154,10 @@ async function smallTouchTargets(page) {
     const items = [];
     const nodes = document.querySelectorAll("main a[href], main button, header a[href], header button, footer a[href], footer button, main label.chip");
     for (const el of nodes) {
-      const rect = el.getBoundingClientRect();
+      // ::after esticado sobre o cartão ou a linha: o alvo é a área que responde ao toque, não o texto.
+      const after = getComputedStyle(el, "::after");
+      const stretched = after.content !== "none" && after.position === "absolute" && after.inset === "0px";
+      const rect = (stretched ? el.offsetParent : el).getBoundingClientRect();
       const style = getComputedStyle(el);
       if (rect.width === 0 || rect.height === 0 || style.visibility === "hidden") continue;
       if (el.closest(".sr-only")) continue;
@@ -220,6 +223,25 @@ async function cutText(page, root = "body") {
   }, root);
 }
 
+/** Palavras partidas no meio nos títulos de seção e nos nomes dos serviços: não corta nada, mas fica feio. */
+async function brokenWords(page) {
+  return page.evaluate(() => {
+    const broken = [];
+    for (const title of document.querySelectorAll("main h2, #servicos h3")) {
+      const walker = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        for (const word of node.nodeValue.matchAll(/[\p{L}\d]+/gu)) {
+          const range = document.createRange();
+          range.setStart(node, word.index);
+          range.setEnd(node, word.index + word[0].length);
+          if (new Set([...range.getClientRects()].map((line) => Math.round(line.top))).size > 1) broken.push(word[0]);
+        }
+      }
+    }
+    return broken;
+  });
+}
+
 /**
  * Com a fonte normal, a partir de 360px: rótulo de botão, telefone, e-mail e @ numa linha só; as duas
  * ações de cada serviço lado a lado; as ações de projetos vizinhos na mesma altura.
@@ -247,7 +269,8 @@ async function layoutIssues(page, root = "main") {
     }
     const top = (el) => Math.round(el.getBoundingClientRect().top);
     for (const card of scope.querySelectorAll("#servicos article")) {
-      if (new Set([...card.querySelectorAll(".btn")].map(top)).size > 1) issues.push(`ações empilhadas em "${card.querySelector("h3").textContent}"`);
+      const name = document.getElementById(card.getAttribute("aria-labelledby")).textContent;
+      if (new Set([...card.querySelectorAll(".btn")].map(top)).size > 1) issues.push(`ações empilhadas em "${name}"`);
     }
     const rows = Object.groupBy(scope.querySelectorAll("#projetos article"), top);
     for (const row of Object.values(rows)) {
@@ -256,6 +279,83 @@ async function layoutIssues(page, root = "main") {
     }
     return issues;
   }, root);
+}
+
+/** Abre os serviços fechados. No celular ficam os seis abertos; no computador, só o último (é um por vez). */
+async function openServices(page) {
+  const toggles = page.locator("#servicos h3 button");
+  for (let i = 0; i < (await toggles.count()); i += 1) {
+    if ((await toggles.nth(i).getAttribute("aria-expanded")) === "false") await toggles.nth(i).click();
+  }
+  await page.mouse.move(0, 0);
+  await page.waitForTimeout(700); // entrada do detalhe
+}
+
+/**
+ * Lista de serviços: seis linhas com nome e a frase do cliente; só o 1º começa aberto. Tocar em outra abre o
+ * detalhe com o desenho, que faz a cena, e nada acima dela muda de lugar. No celular o que já estava aberto
+ * continua; no computador é um por vez e a seção não muda de altura. "Na prática" abre o case ali mesmo e,
+ * ao fechar, o foco volta para o nome tocado.
+ */
+async function serviceList(page) {
+  const read = () =>
+    page.evaluate(() => {
+      const section = document.querySelector("#servicos");
+      const byId = (id) => document.getElementById(id ?? "");
+      return {
+        wide: window.matchMedia("(min-width: 64rem)").matches,
+        height: Math.round(section.getBoundingClientRect().height),
+        rows: [...section.querySelectorAll(".service-row")].map((row) => {
+          const toggle = row.querySelector("h3 button");
+          const panel = byId(toggle.getAttribute("aria-controls"));
+          return {
+            name: toggle.textContent.trim(),
+            quote: byId(toggle.getAttribute("aria-describedby"))?.textContent.trim() ?? "",
+            open: toggle.getAttribute("aria-expanded") === "true",
+            shown: panel.checkVisibility({ visibilityProperty: true }),
+            drawn: Boolean(panel.querySelector(".drawing")),
+            played: Boolean(panel.querySelector("[data-play]")),
+            pageTop: Math.round(row.getBoundingClientRect().top + window.scrollY),
+          };
+        }),
+      };
+    });
+  const issues = [];
+  const expectOpen = (step, state, expected) => {
+    const opened = state.rows.flatMap((row, index) => (row.open ? [index + 1] : []));
+    if (opened.join() !== expected.join()) issues.push(`${step}: abertos [${opened}], esperado [${expected}]`);
+    const wrong = state.rows.filter((row) => row.shown !== row.open || row.drawn !== row.open);
+    if (wrong.length > 0) issues.push(`${step}: detalhe não acompanha o botão em ${wrong.map((row) => row.name).join(", ")}`);
+  };
+
+  const start = await read();
+  if (start.rows.length !== 6 || start.rows.some((row) => !row.name || row.quote.length < 10)) issues.push("faltam linhas, nomes ou frases");
+  expectOpen("no início", start, [1]);
+
+  const second = page.locator("#servicos h3 button").nth(1);
+  await second.click();
+  await page.waitForTimeout(1500); // rolagem até o desenho + entrada
+  const after = await read();
+  expectOpen("ao tocar no 2º", after, start.wide ? [2] : [1, 2]);
+  if (!after.rows[1].played) issues.push("o desenho aberto não fez a cena");
+  if (after.rows[1].pageTop !== start.rows[1].pageTop) issues.push(`a linha tocada andou ${after.rows[1].pageTop - start.rows[1].pageTop}px`);
+  if (start.wide && after.height !== start.height) issues.push(`a seção foi de ${start.height} para ${after.height}px`);
+
+  const link = page.locator("#servicos article").nth(1).locator("button[aria-haspopup='dialog']").first();
+  const project = await link.evaluate((el) => el.firstChild.textContent);
+  await link.click();
+  await page.waitForTimeout(900);
+  const drawer = await page.evaluate(() => (document.querySelector("dialog.case-dialog")?.open ? document.querySelector("#case-titulo").textContent : null));
+  if (drawer !== project) issues.push(`"${project}" abriu ${drawer ? `"${drawer}"` : "nada"}`);
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(900);
+  if (!(await link.evaluate((el) => el === document.activeElement))) issues.push("o foco não voltou para o nome do projeto");
+
+  // Volta ao começo: no celular o próprio botão fecha; no computador, tocar no 1º troca.
+  await (start.wide ? page.locator("#servicos h3 button").first() : second).click();
+  await page.waitForTimeout(700);
+  expectOpen("ao voltar", await read(), [1]);
+  return { rows: start.rows.map(({ name, quote }) => `${name}: ${quote}`), issues };
 }
 
 /** Avança o configurador até o último passo (o "Próximo" some nele), seja qual for a quantidade. */
@@ -518,10 +618,12 @@ async function runViewport(browser, viewport) {
   const context = await browser.newContext({ ...viewport.context, reducedMotion: "no-preference" });
   const page = await context.newPage();
   const consoleIssues = [];
+  const startedAt = Date.now();
+  const issue = (text) => consoleIssues.push(`[+${Math.round((Date.now() - startedAt) / 1000)} s em ${page.url().replace(BASE_URL, "")}] ${text}`);
   page.on("console", (msg) => {
-    if (msg.type() === "error" || msg.type() === "warning") consoleIssues.push(`${msg.type()}: ${msg.text()}`);
+    if (msg.type() === "error" || msg.type() === "warning") issue(`${msg.type()}: ${msg.text()}`);
   });
-  page.on("pageerror", (error) => consoleIssues.push(`pageerror: ${error.message}`));
+  page.on("pageerror", (error) => issue(`pageerror: ${error.message}`));
 
   const run = { viewport: scope, screenshots: [], checks: {} };
 
@@ -789,7 +891,18 @@ async function runViewport(browser, viewport) {
   // Página inteira (referência)
   run.screenshots.push(...(await fullPageShots(page, scope)));
 
-  // 4) Serviço → Configurador: leva até as opções, com o serviço já marcado e à vista
+  // 4) Lista de serviços
+  await scrollToSection(page, "#servicos");
+  const list = await serviceList(page);
+  run.checks.services = list;
+  check(
+    scope,
+    list.issues.length === 0,
+    `lista de serviços abre, troca e leva ao case (${list.rows.length} linhas)`,
+    `lista de serviços: ${list.issues.join("; ")}`,
+  );
+
+  // 4b) Serviço → Configurador: leva até as opções, com o serviço já marcado e à vista
   await scrollToSection(page, "#servicos");
   await page.locator("#servicos button", { hasText: "Orçamento" }).first().click();
   const fromService = await formLanding(page);
@@ -925,7 +1038,8 @@ async function runViewport(browser, viewport) {
   );
   run.screenshots.push(await shot(page, "10-pedir-orcamento", scope));
 
-  // 10) Touch targets
+  // 10) Touch targets (com os serviços abertos)
+  await openServices(page);
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   const small = await smallTouchTargets(page);
   run.checks.smallTouchTargets = small;
@@ -934,7 +1048,7 @@ async function runViewport(browser, viewport) {
   // 11) 404
   const notFound = await page.goto(`${BASE_URL}/rota-inexistente-qa`, { waitUntil: "networkidle" });
   check(scope, notFound?.status() === 404, "404 com status correto", `404 status ${notFound?.status()}`);
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(4000); // o aviso de "preload sem uso" só sai ~3 s depois do load
   run.screenshots.push(await shot(page, "11-404", scope));
 
   const ignorable = (line) => /Failed to load resource.*404/.test(line);
@@ -951,10 +1065,13 @@ async function runNarrow(browser) {
   const page = await context.newPage();
   await page.goto(`${BASE_URL}/?tier=low`, { waitUntil: "networkidle" });
   await page.waitForTimeout(800);
+  await openServices(page);
   const home = await horizontalOverflow(page);
   check("narrow", home.overflow <= 1, "zero overflow em 320px", `overflow 320px: ${home.overflow}px → ${home.offenders.join(", ")}`);
   const clippedNarrow = await clippedLabels(page);
   check("narrow", clippedNarrow.length === 0, "nenhum rótulo cortado em 320px", `rótulos cortados: ${clippedNarrow.join(" | ")}`);
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await page.waitForTimeout(300);
   await shot(page, "01-hero", "narrow");
   // "Loja online" já responde o passo 2: ele vem marcado (services.ts → goal)
   await page.locator('#orcamento label:has(> input[name="servicos"])', { hasText: "Loja online" }).click();
@@ -994,9 +1111,12 @@ async function runLargeFont(browser, { width, height, font }) {
     if (overflow > 1) issues.push(`${where}: página ${overflow}px mais larga (${offenders.join(", ")})`);
     if (cut.length > 0) issues.push(`${where}: cortado ${cut.join(", ")}`);
   };
-  await measure("página");
   issues.push(...(await headerState(page)).issues.map((issue) => `header: ${issue}`));
   await shot(page, `02-fonte-${font}-${width}`, "narrow");
+  await openServices(page);
+  await measure("página");
+  const broken = await brokenWords(page);
+  if (broken.length > 0) issues.push(`palavra partida no meio: ${broken.join(", ")}`);
   await goToLastStep(page);
   await measure("último passo", "#orcamento");
   await page.locator("#projetos article h3 button").first().click();
@@ -1006,7 +1126,7 @@ async function runLargeFont(browser, { width, height, font }) {
   check(
     "narrow",
     failures.length === 0,
-    `fonte do aparelho em ${font}% (${width}px): página não alarga, menu completo sem cobrir o cartão e nada cortado, até no último passo e no case`,
+    `fonte do aparelho em ${font}% (${width}px): página não alarga, menu completo sem cobrir o cartão, títulos sem palavra partida e nada cortado, até no último passo e no case`,
     `fonte em ${font}% (${width}px): ${failures.join("; ")}`,
   );
   await context.close();
@@ -1023,7 +1143,15 @@ async function runScreens(browser) {
     });
     const page = await context.newPage();
     await page.goto(`${BASE_URL}/?tier=low`, { waitUntil: "networkidle" });
-    await page.waitForTimeout(2000); // preloader + entrada do cartão
+    // Preloader + entrada do cartão: espera o fim dela, porque com a máquina carregada 2 s fixos pegavam o
+    // cartão ainda 16px abaixo do lugar.
+    await page
+      .waitForFunction(
+        () => [...document.querySelectorAll("#top .hero-fade")].every((el) => el.getAnimations().every((item) => item.playState === "finished")),
+        null,
+        { timeout: 15_000 },
+      )
+      .catch(() => {});
     const { overflow, offenders } = await horizontalOverflow(page);
     const name = await nameGeometry(page);
     const orb = await orbPlacement(page);
@@ -1052,6 +1180,7 @@ async function runScreens(browser) {
     check("screens", issues.length === 0, `${screen.name} (${size}): nome na 1ª tela, orbe no lugar, header completo e zero overflow`, `${screen.name} (${size}): ${issues.join("; ")}`);
     await shot(page, `${screen.width}x${screen.height}`, "screens");
 
+    await openServices(page);
     if (screen.width >= 360) {
       const wrapped = await layoutIssues(page);
       await goToLastStep(page);
@@ -1062,8 +1191,8 @@ async function runScreens(browser) {
         `${screen.name}: rótulos e contatos numa linha, ações dos cards alinhadas`,
         `${screen.name} (${size}): ${wrapped.join("; ")}`,
       );
-      await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     }
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
 
     // Com o texto espaçado o nome pode quebrar: o banner tem de crescer junto
     await page.addStyleTag({ content: TEXT_SPACING });
@@ -1131,6 +1260,8 @@ async function runForcedColors(browser) {
       bannerImage: css(".profile-banner")?.backgroundImage ?? null,
       orbLayer: css(".banner-scene")?.display ?? null,
       canvas: document.querySelectorAll("canvas").length,
+      serviceArrow: css(".service-row[data-open] .service-arrow")?.opacity ?? null,
+      serviceFigure: css(".service-panel[data-open] .service-figure")?.backgroundColor ?? null,
     };
   });
   check("forced", !state.cursor && !state.hiddenNativeCursor, "alto contraste → cursor do sistema (mira não monta)", JSON.stringify(state));
@@ -1142,6 +1273,12 @@ async function runForcedColors(browser) {
     JSON.stringify(state),
   );
   check("forced", state.orbLayer === "none" && state.canvas === 0, "orbe fora do cartão, sem abrir WebGL", JSON.stringify(state));
+  check(
+    "forced",
+    state.serviceArrow === "1" && state.serviceFigure === "rgb(0, 0, 0)",
+    "serviço aberto marcado pela seta (não só pela cor) e desenho sobre o preto dele",
+    JSON.stringify(state),
+  );
   await shot(page, "01-hero", "forced");
   check("forced", issues.length === 0, "console limpo", issues.join(" | "));
   await context.close();

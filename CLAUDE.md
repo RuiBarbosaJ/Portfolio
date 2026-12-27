@@ -51,21 +51,24 @@ src/
                   manifest, icon/apple-icon/opengraph/twitter (ImageResponse), api/contact
   data/           ← TODO o conteúdo editável vive aqui
     site-config.ts   nome, perfil (tagline/foto), contatos (WhatsApp/e-mail/Instagram), URL, nav, currículo
-    services.ts      serviços (cards + configurador; `goal` = objetivo que o serviço já responde)
+    services.ts      serviços (lista + configurador; `quote` = o problema na voz do cliente, `goal` =
+                     objetivo que o serviço já responde)
     projects.ts      cases + capas (coverImage) + filtros
     journey.ts       trajetória: experiência + formação (sem datas)
     tools.ts         ferramentas da faixa (logos no sprite public/icons/tools.svg)
     briefing-options.ts  opções de objetivo do configurador (3 passos: serviços, objetivo, dados)
   components/
     layout/       header, footer
-    sections/     hero, hero-social, marquee, services, journey, contact, site-blueprint…
+    sections/     hero, hero-social, marquee, services (service-index = lista, service-drawing =
+                  desenhos), journey, contact…
     projects/     grid, drawer (<dialog>), capas procedurais
     contact/      configurador (WhatsApp + formulário), contato direto
     three/        orbe de metal líquido do banner: banner-orb (camadas), canvas, shaders GLSL, ErrorBoundary
     ui/           cursor, magnetic, preloader, reveal, copy-button…
   hooks/          use-device-capability (tiers), use-current-section (item aceso no menu),
                   use-render-activity, use-liquid-distortion
-  lib/            whatsapp (links wa.me), mailer (Resend), rate-limit, briefing*, scroll, og, cn
+  lib/            whatsapp (links wa.me), mailer (Resend), rate-limit, briefing*, case-store (case aberto no
+                  drawer, pelos projetos ou pelos serviços), scroll, og, cn
   assets/         profile/banner.webp (banner do hero, já com o orbe parado: bitmap com hash,
                   pré-carregado), sun-back/sun-front.webp (céu e duna do trecho animado) e
                   banner.svg (fonte vetorial); fonts/ (.woff só para as imagens OG)
@@ -97,8 +100,13 @@ segue `null`: o PDF do currículo lista as datas.
 - **Uma ação principal, um nome:** "Pedir orçamento" (header, próximo case, rodapé). Nos serviços, as
   duas ações ficam lado a lado ("WhatsApp" e "+ Orçamento"), do celular de 360px ao computador; nos
   projetos, ficam no pé do cartão, na mesma linha das do vizinho.
-- **Serviços:** 1 coluna no celular, 2 no tablet, 3 só a partir de 1280px (com 3 colunas em 1024px os
-  botões não cabiam lado a lado).
+- **Serviços = lista, não cartões** (pedido do Rui, dez/2026: a seção estava igual à dos projetos). Cada
+  linha é o nome + a frase do cliente (`quote`); o detalhe traz desenho, descrição, entregas com ✓, "Na
+  prática" (até 2 projetos prontos que têm o serviço em `relatedServices`; abrem o case ali mesmo) e as
+  duas ações. O 1º da lista é o serviço principal e já vem aberto. Até 1023px o detalhe abre embaixo da
+  linha e abrir um **não fecha** o outro (nada acima do dedo muda de lugar); do computador para cima é um
+  por vez, ao lado, e a seção não muda de altura. As seis linhas ficam sempre à vista: não esconder
+  serviço em abas nem carrossel.
 - **Sem quantidade de projetos à vista** (filtros e cartão "Próximo case") enquanto o portfólio é pequeno
   (pedido do Rui, dez/2026). A numeração 01, 02… de cada case só o identifica e pode ficar.
 - **Âncoras:** `#orcamento` é o **formulário**, não a seção: quem toca cai direto nas opções, com o
@@ -112,8 +120,8 @@ segue `null`: o PDF do currículo lista as datas.
   textos do site). No celular, opções
   em linhas inteiras (`.choices`), WhatsApp em cima e o topo do cartão à vista a cada passo; serviço
   que só tem um objetivo possível já responde o passo 2 (`suggestedGoal`).
-- **Borda = clicável.** Lista informativa (entregas, stack) é texto corrido (`list-inline`): com borda
-  ela ficava igual aos botões. Exceção: as tags da Trajetória (formato pedido pelo Rui).
+- **Borda = clicável.** Lista informativa não leva borda (ficava igual aos botões): stack em texto corrido
+  (`list-inline`), entregas do serviço com ✓. Exceção: as tags da Trajetória (formato pedido pelo Rui).
 - **1ª tela:** no celular, em 360×640 a bio já começa e em 390×844 o cartão cabe inteiro. No notebook
   o cartão cabe inteiro já descontadas a barra de tarefas, as abas e os favoritos (1366×600) e no
   Full HD com zoom de 150% (1280×560); com zoom de 125% numa tela de 1366 (1093×480), cabem os botões.
@@ -315,8 +323,8 @@ segue `null`: o PDF do currículo lista as datas.
 ## Domínio / SEO
 
 - URL do site vem de env: `NEXT_PUBLIC_SITE_URL` → `NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL`
-  → `http://localhost:3000`. Nunca hardcodar domínio. O domínio próprio (Registro.br) ainda
-  será comprado — passo a passo no README.
+  → `http://localhost:3000`. Nunca hardcodar domínio. No ar em `ruibarbosadev.com.br` desde 27/12/2026
+  (Registro.br + Cloudflare); passo a passo no README.
 - `lang="pt-BR"`, metadata completa, OG/Twitter gerados (`lib/og.tsx`: nome + `profile.tagline`),
   robots, sitemap, manifest, 404 própria.
 
@@ -354,7 +362,8 @@ segue `null`: o PDF do currículo lista as datas.
    sem o nome, com menu (≤ 3) e botão à vista em todas as telas, com a fonte em 130% e 200% o menu
    completo sem cobrir o cartão, nada cortado e página sem alargar (inclusive no último passo e no case
    aberto), telefone, e-mail e botões sem quebrar, item da seção aceso, "Pedir orçamento" e o botão do
-   serviço caindo nas opções do formulário, mensagem sem prazo/investimento, trajetória sem datas,
+   serviço caindo nas opções do formulário, lista de serviços abrindo, trocando e levando ao case,
+   mensagem sem prazo/investimento, trajetória sem datas,
    projetos sem quantidade à vista, sprite íntegro, touch targets ≥ 44×44, link `wa.me` correto, fallback da API,
    drawer/dialog/Esc, reduced motion → orbe parado do banner, sem canvas.
 4. Revisar visualmente os PNGs em `qa-artifacts/` (gitignored). Encerrar o servidor.

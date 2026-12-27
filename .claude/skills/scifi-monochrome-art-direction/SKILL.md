@@ -111,8 +111,17 @@ o cartão é a única área em cores do site (pedido do Rui). Tudo o que não co
     (WCAG 1.4.5) e perde a quebra com espaçamento ampliado: só com aval do Rui.
 - Grade de 12 colunas com assimetria proposital (ex.: texto em 5 colunas, CTAs em 7).
 - Hairlines (`border-line`) e `bg-grid` sutil substituem caixas e sombras.
-- **Borda = clicável.** Informação (entregas do serviço, stack) vai em texto corrido, `list-inline`
-  ("A · B · C"); com borda ela ficava igual aos botões secundários. Exceção: as tags da Trajetória.
+- **Borda = clicável.** Informação não leva borda (ficava igual aos botões secundários): stack em texto
+  corrido, `list-inline` ("A · B · C"); entregas do serviço com ✓. Exceção: as tags da Trajetória.
+- **Serviços = lista tipográfica + planta técnica** (`service-index.tsx`, `service-drawing.tsx`), o oposto
+  dos cartões de projeto: nome em Syne 700, a frase do cliente entre aspas embaixo e uma linha fina entre
+  um e outro; sem numeração, sem ícone de serviço e sem texto em mono. Três tamanhos de letra no máximo
+  (nome, 17px, 15px). No computador a linha vertical entre lista e detalhe abre no serviço ativo e a seta
+  passa por ali. Um botão branco por detalhe aberto (WhatsApp).
+- **Desenhos dos serviços:** SVG de 640 × 320 em traço de 1px (`non-scaling-stroke`), só tokens, com uma peça
+  em cromado, mostrando o que o cliente recebe (pedido que vira estoque, planilha que vira painel). No
+  celular vão de borda a borda, direto no preto. Parados já estão completos; a cena roda **uma vez**, em
+  menos de 5 s, quando o desenho entra na tela (`data-play`). Nada em loop.
 - **Ações:** uma principal com um nome só, "Pedir orçamento"; o rótulo diz o que acontece. Duas ações
   do mesmo item ficam lado a lado ("WhatsApp" e "+ Orçamento"; "Ver case" e "Visitar projeto") e, em
   cartões vizinhos, na mesma linha (no pé do cartão). O rótulo quebra entre palavras, nunca no meio.
