@@ -75,7 +75,7 @@ export const siteConfig = {
   /** Reaproveitados do repositório v1 (footer/nav antigos). */
   social: {
     github: "https://github.com/RuiBarbosaJ",
-    linkedin: "https://www.linkedin.com/in/rui-barbosa-295abb290/",
+    linkedin: "https://www.linkedin.com/in/rui-barbosadev/",
   },
   /** Cartão de perfil do hero (estilo LinkedIn, pedido do Rui). */
   profile: {
