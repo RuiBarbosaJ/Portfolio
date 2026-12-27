@@ -225,7 +225,8 @@ segue `null`: o PDF do currículo lista as datas.
   canvas → `sun-front.webp` (duna da frente com a sombra dela, transparente). Só aparece com as 3
   partes prontas, partindo do mesmo quadro (`orbScene.startTime`): a troca não dá salto. **Nunca tela
   preta nem buraco**: sem suporte, erro, imagem que falha, contexto perdido ou aparelho lento, a camada
-  sai e fica o banner (`data-render="fallback"`, motivo em `data-failure`).
+  sai e fica o banner (`data-render="fallback"`, motivo em `data-failure`). Contexto perdido (o celular o
+  descarta ao trocar de app) volta sozinho com a aba à vista; na 3ª queda seguida, desiste.
 - **Mexeu no orbe?** Rode `node --no-warnings scripts/banner/rasterize-banner.mjs`: ele importa
   `shaders.ts` (por isso esse arquivo não importa nada), assa os 3 WebP e imprime a diferença entre o
   orbe parado e a 1ª cena (~0,4 de 255; acima de 2, algo saiu do lugar). Números que andam juntos:
@@ -234,7 +235,8 @@ segue `null`: o PDF do currículo lista as datas.
 - Posição: `.banner-scene` é um container e `--u` = 1 unidade do SVG, com a mesma conta do
   `background: cover` e o mesmo foco (`--banner-x`) do banner e do nome. Proporção do SVG: 4:1.
 - Tier (`useDeviceCapability`, override `?tier=high|medium|low`): `low` (sem WebGL, reduced motion,
-  save-data, ≤2 threads ou ≤2 GB) = **zero WebGL**. `high` e `medium` usam a mesma cena: o trecho tem
+  save-data, ≤2 threads ou ≤1 GB) = **zero WebGL**. O navegador arredonda a memória (celular de 3 GB
+  informa 2), então o corte não sobe: quem não der conta cai no `PerformanceMonitor`. `high` e `medium` usam a mesma cena: o trecho tem
   só ~75–175px, então detail 34, MSAA e DPR 1–2 cabem nos dois. O tier também liga o Lenis.
 - `PerformanceMonitor` baixa o DPR em tempo real e, abaixo de ~20 fps no DPR mínimo por 3 avaliações
   (~13 s no total), volta ao orbe parado; entre 20 e 40 fps a animação continua. Não use os

@@ -362,6 +362,19 @@ async function orbMoves(page) {
   return !before.equals(await page.screenshot({ clip }));
 }
 
+/** Derruba o contexto WebGL do orbe e espera a cena voltar (já sem a transição de entrada). */
+async function orbRecovery(page) {
+  await page.evaluate(() => {
+    const gl = document.querySelector("#top .banner-orb canvas")?.getContext("webgl2");
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+  });
+  const reached = (selector, timeout) => page.waitForSelector(selector, { timeout, state: "attached" }).then(() => true, () => false);
+  const fellBack = await reached('[data-failure="context-lost"]', 3_000);
+  const returned = await reached('[data-render="webgl"] canvas', 20_000);
+  await page.waitForTimeout(900);
+  return { fellBack, returned };
+}
+
 /** Topo do site: menu e botão principal sempre à vista (sem botão de menu), numa linha, dentro da tela. */
 async function headerState(page) {
   const state = await page.evaluate(() => {
@@ -556,6 +569,13 @@ async function runViewport(browser, viewport) {
   run.checks.orb = orb.placement;
   check(scope, orb.issues.length === 0, "orbe no lugar do sol e cartão na largura do conteúdo", `orbe ${orb.issues.join(", ")}: ${JSON.stringify(orb.placement)}`);
   check(scope, await orbMoves(page), "orbe em movimento no banner", "orbe parado: duas capturas iguais com o WebGL ativo");
+
+  if (scope === "mobile") {
+    // Troca de app no celular: o sistema descarta o contexto WebGL e a cena precisa voltar sozinha
+    const recovery = await orbRecovery(page);
+    run.checks.orbRecovery = recovery;
+    check(scope, recovery.fellBack && recovery.returned && (await orbMoves(page)), "contexto WebGL perdido → orbe parado e, em seguida, de volta em movimento", `orbe não voltou: ${JSON.stringify(recovery)}`);
+  }
 
   if (scope === "desktop") {
     await page.mouse.move(640, 300);

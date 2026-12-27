@@ -9,7 +9,7 @@ import { useSyncExternalStore } from "react";
  *  medium → mobile moderno / laptops simples.
  *           Nos dois: orbe do banner em WebGL (é pequeno, a cena é a mesma) e, com ponteiro fino,
  *           Lenis.
- *  low    → sem WebGL, reduced motion, save-data, ≤2 threads ou ≤2GB:
+ *  low    → sem WebGL, reduced motion, save-data, ≤2 threads ou ≤1GB:
  *           zero WebGL (fica o orbe parado do banner) e sem Lenis.
  *
  * Override para QA/debug: `?tier=high|medium|low` na URL.
@@ -128,7 +128,9 @@ function compute(): DeviceCapability {
     tier = forcedTier !== "low" && !webgl ? "low" : forcedTier;
   } else {
     webgl = gl.strict;
-    const weakHardware = cores <= 2 || (memory !== null && memory <= 2);
+    // O navegador arredonda a memória: 2 também é celular de 3 GB, que dá conta do orbe. Se não der,
+    // o PerformanceMonitor da cena volta ao orbe parado.
+    const weakHardware = cores <= 2 || (memory !== null && memory < 2);
     if (!webgl || reducedMotion || saveData || weakHardware) {
       tier = "low";
     } else if (

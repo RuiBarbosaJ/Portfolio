@@ -157,6 +157,14 @@ export default function LiquidMetalCanvas({
   const floorHits = useRef(0);
   const failed = useRef(false);
 
+  // Ao desmontar, o R3F derruba o próprio contexto: essa perda não é falha (derrubaria a cena nova).
+  useEffect(() => {
+    failed.current = false;
+    return () => {
+      failed.current = true;
+    };
+  }, []);
+
   const fail = useCallback(
     (reason: SceneFailure) => {
       if (failed.current) return;
@@ -172,6 +180,8 @@ export default function LiquidMetalCanvas({
         "webglcontextlost",
         (event) => {
           event.preventDefault();
+          // O R3F ainda chama isto ao desmontar; com o contexto já perdido, o three só avisa no console.
+          gl.forceContextLoss = () => {};
           fail("context-lost");
         },
         { once: true },
