@@ -24,8 +24,6 @@ function structuredData() {
     areaServed: { "@type": "Country", name: "Brasil" },
     address: {
       "@type": "PostalAddress",
-      addressLocality: siteConfig.location.city,
-      addressRegion: siteConfig.location.state,
       addressCountry: siteConfig.location.country,
     },
     founder: { "@type": "Person", name: siteConfig.name, jobTitle: siteConfig.role, sameAs },

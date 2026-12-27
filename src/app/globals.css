@@ -951,22 +951,13 @@
   gap: 0.625rem;
   margin-top: 0.25rem;
 }
-/* Local + "Informações de contato": empilhados só no cartão muito estreito (o "·" ficaria pendurado na
-   quebra). O link tem 44px de altura (alvo de toque), que já afasta a linha das vizinhas. */
+/* "Informações de contato": o link tem 44px de altura (alvo de toque), que já afasta a linha das vizinhas. */
 .profile-meta {
   grid-area: meta;
   display: flex;
   min-width: 0;
-  flex-direction: column;
-  align-items: flex-start;
-  margin-top: 0.5rem;
   font-size: 0.875rem;
   line-height: 1.6;
-  color: var(--color-muted);
-}
-.profile-meta-dot {
-  display: none;
-  margin-inline: 0.5rem;
 }
 .profile-bio {
   grid-area: bio;
@@ -986,14 +977,6 @@
   }
   .profile-info {
     padding-top: 0.625rem;
-  }
-  .profile-meta {
-    flex-flow: row wrap;
-    align-items: center;
-    margin-top: 0;
-  }
-  .profile-meta-dot {
-    display: inline;
   }
 }
 

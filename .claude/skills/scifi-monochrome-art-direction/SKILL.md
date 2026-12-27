@@ -66,15 +66,14 @@ o cartão é a única área em cores do site (pedido do Rui). Tudo o que não co
   - nome (h1) em vidro sobre o banner (ver abaixo) e foto redonda em cores (`profile.photo`; sem
     foto, monograma) sobre a borda do banner, com aro da cor do cartão;
   - abaixo: `Dev · AI Eng` (`profile.tagline`), "Sites, lojas online e sistemas sob medida"
-    (`profile.offer`, branco como o cargo e um corpo menor), local + link "Informações de contato"
+    (`profile.offer`, branco como o cargo e um corpo menor), link "Informações de contato" (sem cidade, pedido do Rui)
     (→ `#contato-direto`), pílulas `.pill-solid` "Disponível para projetos" (→ `#orcamento`) e
     `.pill-outline` "Enviar mensagem" (WhatsApp; no celular, "Mensagem"), ícones redondos das redes e bio curta em 1ª
     pessoa, separada por hairline;
   - layout pela largura do **cartão** (container `profile`, não a tela): < 19,5rem = banner 4:3, nome na
     base do banner, foto embaixo à esquerda sobrepondo o banner e tudo empilhado · ≥ 19,5rem = cargo
-    e o que ele faz ao lado da foto (o bloco fica da altura dela), local + contato numa linha ("Imperatriz,
-    MA", sem o país) e ações na largura toda (a bio começa na 1ª tela) · ≥ 32rem = banner 2,4:1, tudo à
-    direita da foto · ≥ 40rem = local completo · ≥ 42rem = foto de 10rem e banner
+    e o que ele faz ao lado da foto (o bloco fica da altura dela), contato embaixo e ações na largura toda (a bio começa na 1ª tela) · ≥ 32rem = banner 2,4:1, tudo à
+    direita da foto · ≥ 42rem = foto de 10rem e banner
     com altura mínima de 17,5rem até chegar a 4:1 · ≥ 68rem = bio em coluna própria à direita · telas
     baixas (deitado, até 40rem de altura) = banner entre 4:1 e 5:1 conforme a altura (`42svh`), nome
     numa linha, respiros menores e foto subindo só um pouco (`--overlap: 0.1`), para o nome ficar a

@@ -913,6 +913,9 @@ async function runViewport(browser, viewport) {
     `item aceso por seção: ${JSON.stringify(current)}`,
   );
 
+  const city = await page.evaluate(() => /imperatriz/i.test(document.documentElement.textContent));
+  check(scope, !city, "nenhuma cidade no site", "a cidade voltou a aparecer no texto ou nos dados estruturados");
+
   // Trajetória: pedido do Rui = nada de datas/tempo de casa, só o que cada passagem somou
   run.checks.journey = await page.evaluate(() => {
     const text = document.querySelector("#trajetoria")?.textContent ?? "";

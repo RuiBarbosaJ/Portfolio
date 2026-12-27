@@ -20,10 +20,7 @@ export function Preloader() {
         <div className="preloader-bar mt-6">
           <span />
         </div>
-        <div className="mt-4 flex justify-between gap-6">
-          <span className="label-mono text-subtle">Sites · Lojas · Sistemas</span>
-          <span className="label-mono text-subtle">{siteConfig.location.label}</span>
-        </div>
+        <p className="label-mono mt-4 text-subtle">Sites · Lojas · Sistemas</p>
       </div>
     </div>
   );

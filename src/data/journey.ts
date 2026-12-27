@@ -26,7 +26,7 @@ export interface JourneyGroup {
   /** Letra do selo quadrado (sem logo colorido: paleta P&B). Ignorado se houver `markIcon`. */
   monogram?: string;
   markIcon?: "briefcase" | "book";
-  /** Rótulo mono à direita (cidade, modalidade). */
+  /** Rótulo mono à direita (modalidade; nunca a cidade, pedido do Rui). */
   place?: string;
   /** Passagem em andamento (ponto aceso ao lado do rótulo). */
   current?: boolean;
@@ -37,7 +37,6 @@ export const experience: readonly JourneyGroup[] = [
   {
     name: "Escal Contabilidade",
     monogram: "E",
-    place: "Imperatriz, MA",
     current: true,
     items: [
       {
@@ -109,7 +108,6 @@ export const education: readonly JourneyGroup[] = [
   {
     name: "Facimp Wyden",
     monogram: "F",
-    place: "Imperatriz, MA",
     current: true,
     items: [
       {

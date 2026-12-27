@@ -66,10 +66,6 @@ export function DirectContact() {
 
       <dl className="mt-auto grid gap-3 border-t border-line pt-6 font-mono text-[0.6875rem] uppercase tracking-[0.14em]">
         <div className="mt-6 flex flex-wrap justify-between gap-x-4">
-          <dt className="text-subtle">Base</dt>
-          <dd className="flex-[1_1_min-content] text-right text-muted">{siteConfig.location.label}</dd>
-        </div>
-        <div className="flex flex-wrap justify-between gap-x-4">
           <dt className="text-subtle">Atendimento</dt>
           <dd className="flex-[1_1_min-content] text-right text-muted">Todo o Brasil · remoto</dd>
         </div>
