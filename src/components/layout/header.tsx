@@ -20,9 +20,9 @@ function StatusBadge() {
 
 /**
  * Barra fixa. O menu tem no máximo 3 itens (pedido do Rui), então fica sempre à vista, sem botão de
- * menu: no celular, "Contato" dá lugar ao "Pedir orçamento", que leva à mesma seção. Com a letra muito
- * ampliada (< 19rem) o botão não cabe ao lado do menu e é o "Contato" que fica; quando nem os 3 itens
- * cabem numa linha, a barra deixa de ser fixa (`.site-header` no globals.css).
+ * menu: no celular, "Trajetória" (que vem logo depois dos projetos) dá lugar ao "Pedir orçamento". Com a
+ * letra muito ampliada (< 19rem) o botão não cabe ao lado do menu e vira o link "Orçamento"; quando nem
+ * os 3 links cabem numa linha, a barra deixa de ser fixa (`.site-header` no globals.css).
  */
 export function Header() {
   const section = useCurrentSection();
@@ -36,7 +36,7 @@ export function Header() {
         <nav aria-label="Principal" className="min-w-0">
           <ul className="flex flex-wrap items-center sm:gap-1">
             {siteConfig.nav.map((item) => (
-              <li key={item.href} className={cn(item.section === "contato" && "min-[19rem]:max-sm:hidden")}>
+              <li key={item.href} className={cn(item.section === "trajetoria" && "max-sm:hidden")}>
                 <a
                   href={item.href}
                   aria-current={section === item.section ? "location" : undefined}
@@ -46,10 +46,15 @@ export function Header() {
                 </a>
               </li>
             ))}
+            <li className="min-[19rem]:hidden">
+              <a href="#orcamento" className="nav-link">
+                Orçamento
+              </a>
+            </li>
           </ul>
         </nav>
 
-        <div className="flex shrink-0 items-center gap-4">
+        <div className="hidden shrink-0 items-center gap-4 min-[19rem]:flex">
           {/* No hero, a pílula do cartão já diz isto. */}
           <span
             className={cn(
@@ -59,7 +64,7 @@ export function Header() {
           >
             <StatusBadge />
           </span>
-          <Magnetic className="hidden min-[19rem]:inline-flex">
+          <Magnetic>
             <a href="#orcamento" data-cursor="ORÇAMENTO" className="btn btn-primary px-3.5 md:px-5">
               {/* Rótulo curto só onde o completo não cabe ao lado do menu (320px, fonte ampliada) */}
               <ButtonLabel>

@@ -50,7 +50,8 @@ src/
   app/            layout (SEO, fontes locais, JSON-LD), page, not-found, robots, sitemap,
                   manifest, icon/apple-icon/opengraph/twitter (ImageResponse), api/contact
   data/           ← TODO o conteúdo editável vive aqui
-    site-config.ts   nome, perfil (tagline/foto), contatos (WhatsApp/e-mail/Instagram), URL, nav, currículo
+    site-config.ts   nome, perfil (tagline, `offer` = o que ele faz, foto), contatos (WhatsApp/e-mail/
+                     Instagram), URL, nav, currículo
     services.ts      serviços (lista + configurador; `quote` = o problema na voz do cliente, `goal` =
                      objetivo que o serviço já responde)
     projects.ts      cases + capas (coverImage) + filtros
@@ -60,13 +61,13 @@ src/
   components/
     layout/       header, footer
     sections/     hero, hero-social, marquee, services (service-index = lista, service-drawing =
-                  desenhos), journey, contact…
+                  desenhos), journey (journey-fold = passagem que abre ao tocar no celular), contact…
     projects/     grid, drawer (<dialog>), capas procedurais
     contact/      configurador (WhatsApp + formulário), contato direto
     three/        orbe de metal líquido do banner: banner-orb (camadas), canvas, shaders GLSL, ErrorBoundary
     ui/           cursor, magnetic, preloader, reveal, copy-button…
-  hooks/          use-device-capability (tiers), use-current-section (item aceso no menu),
-                  use-render-activity, use-liquid-distortion
+  hooks/          use-device-capability (tiers), use-current-section (item aceso no menu), use-wide
+                  (computador: ≥ 64rem), use-render-activity, use-liquid-distortion
   lib/            whatsapp (links wa.me), mailer (Resend), rate-limit, briefing*, case-store (case aberto no
                   drawer, pelos projetos ou pelos serviços), scroll, og, cn
   assets/         profile/banner.webp (banner do hero, já com o orbe parado: bitmap com hash,
@@ -90,13 +91,15 @@ segue `null`: o PDF do currículo lista as datas.
 
 ## UX (não regredir)
 
-- **Menu sempre à vista**, sem botão de menu nem tela cheia: com até 3 itens, esconder só custa
-  toques. No celular, "Contato" dá lugar ao "Pedir orçamento" (mesma seção); em 320px o rótulo vira
-  "Orçamento". Com a letra muito ampliada (< 19rem) o botão não cabe e é o "Contato" que fica: a barra
-  nunca perde o caminho para o contato. Abaixo de 16rem de largura ou 17rem de altura (letra em 200%,
-  zoom de 400%) ela deixa de ser fixa (`.site-header`): em várias linhas, cobria o cartão e tomava até
-  um terço da tela. O item da seção em leitura acende (`useCurrentSection` + `section` em
-  `siteConfig.nav`). O status "Disponível…" do header some enquanto o cartão está à vista.
+- **Menu sempre à vista**, sem botão de menu nem tela cheia: com até 3 itens, esconder só custa toques.
+  Serviços · Projetos · Trajetória, na ordem da página; o contato é o botão "Pedir orçamento", ao lado
+  (dez/2026, aprovado pelo Rui: antes havia "Contato" e faltava Serviços). No celular a "Trajetória", que
+  vem logo depois dos projetos, dá lugar ao botão; em 320px o rótulo vira "Orçamento". Com a letra muito
+  ampliada (< 19rem) o botão não cabe e vira o link "Orçamento": a barra nunca perde o caminho para o
+  contato. Abaixo de 16rem de largura ou 17rem de altura (letra em 200%, zoom de 400%) ela deixa de ser fixa
+  (`.site-header`): em várias linhas, cobria o cartão e tomava até um terço da tela. O item da seção em
+  leitura acende (`useCurrentSection` + `section` em `siteConfig.nav`). O status "Disponível…" do header
+  some enquanto o cartão está à vista.
 - **Uma ação principal, um nome:** "Pedir orçamento" (header, próximo case, rodapé). Nos serviços, as
   duas ações ficam lado a lado ("WhatsApp" e "+ Orçamento"), do celular de 360px ao computador; nos
   projetos, ficam no pé do cartão, na mesma linha das do vizinho.
@@ -122,9 +125,14 @@ segue `null`: o PDF do currículo lista as datas.
   que só tem um objetivo possível já responde o passo 2 (`suggestedGoal`).
 - **Borda = clicável.** Lista informativa não leva borda (ficava igual aos botões): stack em texto corrido
   (`list-inline`), entregas do serviço com ✓. Exceção: as tags da Trajetória (formato pedido pelo Rui).
-- **1ª tela:** no celular, em 360×640 a bio já começa e em 390×844 o cartão cabe inteiro. No notebook
-  o cartão cabe inteiro já descontadas a barra de tarefas, as abas e os favoritos (1366×600) e no
-  Full HD com zoom de 150% (1280×560); com zoom de 125% numa tela de 1366 (1093×480), cabem os botões.
+- **Trajetória no celular (< 64rem):** à vista ficam cargo e lugar; o texto e as tags abrem ao tocar, com o
+  mesmo sinal de + dos Serviços (`.fold-toggle`, `.fold-sign`), e só a 1ª passagem já vem aberta. Tudo
+  aberto eram 3,5 telas; assim são ~2,4 (teto do QA: 2,6). No computador está tudo à vista, sem botão.
+- **1ª tela:** "Sites, lojas online e sistemas sob medida" (`profile.offer`) cabe em todas: é o que diz ao
+  cliente o que ele pode contratar. No celular, em 360×640 a bio já começa e em 390×844 o cartão cabe
+  inteiro. No notebook o cartão cabe inteiro já descontadas a barra de tarefas, as abas e os favoritos
+  (1366×600) e no Full HD com zoom de 150% (1280×560); com zoom de 125% numa tela de 1366 (1093×480), cabem
+  os botões.
 
 ## Acessibilidade (obrigatório em qualquer aparelho)
 
@@ -182,23 +190,24 @@ segue `null`: o PDF do currículo lista as datas.
 - **Exceção, só no cartão de perfil do hero** (pedido do Rui, dez/2026): banner colorido, com o orbe
   de metal líquido na mesma paleta, foto em cores, cantos arredondados do cartão e botões em pílula.
   O resto do site segue P&B estrito e reto.
-- **Hero = cartão de perfil no formato do LinkedIn** (`hero.tsx`; pessoal, não pitch), na largura
+- **Hero = cartão de perfil no formato do LinkedIn** (`hero.tsx`; pessoal: a venda é uma linha só), na largura
   toda do conteúdo. Banner com a paisagem da capa do LinkedIn do Rui (`src/assets/profile/banner.webp`,
   rasterizado do vetor `banner.svg`, gerado por script a partir de cristas medidas na referência —
   `scripts/banner/`) e, **no lugar do sol, o orbe de metal líquido** (pedido do Rui, dez/2026: a bola
   que ficava ao lado do cartão virou o sol — mesmo tamanho, atrás da duna, dentro do aro, nas cores da
   paisagem e em movimento; a bola grande só volta se ele pedir); nome (h1) em vidro por cima
   ("Liquid Glass" do iOS 26: recorte da mesma imagem + filtro `#glass-sm|md|lg`); foto redonda em cores
-  sobre a borda; abaixo, tagline "Dev · AI Eng", local + "Informações de contato" (→
+  sobre a borda; abaixo, tagline "Dev · AI Eng", o que ele faz (`profile.offer`, aprovado pelo Rui em
+  dez/2026: a 1ª tela não dizia o que ele vende), local + "Informações de contato" (→
   `#contato-direto`), pílulas "Disponível para projetos" (→ `#orcamento`) e "Enviar mensagem"
   (WhatsApp; no celular, "Mensagem"), redes GitHub/LinkedIn/Instagram (`hero-social.tsx`) e bio curta
   (`Bio()`, texto do Rui).
   O layout interno segue a largura do **cartão** (container `profile`): banner 4:3 e tudo empilhado
-  (< 19,5rem) · cargo, local e contato ao lado da foto e ações na largura toda, para a bio começar
-  na 1ª tela (≥ 19,5rem, celulares a partir de ~350px) · banner 2,4:1 com cargo e ações à direita da
-  foto (≥ 32rem) · local e contato na mesma linha (≥ 40rem) · foto de 10rem e banner com altura
-  mínima de 17,5rem até chegar a 4:1 (≥ 42rem) · bio em coluna própria à direita (≥ 68rem) · telas
-  baixas (deitado, até 40rem de altura: notebook com favoritos ou com zoom, celular deitado): banner
+  (< 19,5rem) · cargo e o que ele faz ao lado da foto, local + contato numa linha (sem "— Brasil") e ações
+  na largura toda, para a bio começar na 1ª tela (≥ 19,5rem, celulares a partir de ~350px) · banner 2,4:1
+  com tudo à direita da foto (≥ 32rem) · local completo, "Imperatriz, MA — Brasil" (≥ 40rem) · foto de
+  10rem e banner com altura mínima de 17,5rem até chegar a 4:1 (≥ 42rem) · bio em coluna própria à
+  direita (≥ 68rem) · telas baixas (deitado, até 40rem de altura: notebook com favoritos ou com zoom, celular deitado): banner
   entre 4:1 e 5:1 conforme a altura, nome numa linha, respiros menores e a foto subindo só um pouco
   (`--overlap: 0.1`) para o nome não encostar no orbe. No computador (≥ 64rem deitado) o hero ocupa a
   1ª tela menos a faixa de ferramentas, que fecha a dobra (se a faixa mudar de altura, ajuste os
@@ -216,7 +225,8 @@ segue `null`: o PDF do currículo lista as datas.
 - **Trajetória** (`journey.tsx`): 2 colunas (Experiência | Formação); cada empresa/instituição tem
   marca (monograma ou ícone), local à direita e papéis aninhados numa árvore (tronco e ramos por
   bordas em CSS, nós com ícone lucide), meta em mono, "o que somou" e tags. O vínculo de hoje leva
-  "● Atual" escrito (não só o ponto). Formação é mais curta: no computador acompanha a rolagem
+  "● Atual" escrito (não só o ponto). Com a letra do aparelho ampliada a árvore não cresce (tetos em vw) e
+  some abaixo de 16rem: antes partia as palavras no meio. Formação é mais curta: no computador acompanha a rolagem
   (`.journey-follow`), só quando a coluna cabe inteira na tela.
 - **Tipografia:** Syne 700/800 (display), Inter (texto), Geist Mono (labels `label-mono`,
   tracking .18em, caixa alta) — via `next/font/google` (auto-hospedadas no build). Os `.woff`
@@ -354,7 +364,8 @@ segue `null`: o PDF do currículo lista as datas.
    Mais rápido, em paralelo (~1 min): um processo com `QA_ONLY=desktop`, outro com `QA_ONLY=mobile` e
    outro com `QA_ONLY=narrow,screens,reduced,forced,contrast`.
 3. Aprovação exige: console limpo (0 erros/avisos/hidratação), zero overflow horizontal (de 320 a
-   1920px), cartão de perfil completo (vidro ativo, foto com alt, tagline com `lang="en"` no inglês,
+   1920px), cartão de perfil completo (vidro ativo, foto com alt, tagline com `lang="en"` no inglês, o que
+   ele faz na 1ª tela de todos os tamanhos,
    pílulas, 3 redes, link de contato, banner WebP com 200 e preload), orbe em WebGL (desktop e mobile)
    no lugar do sol e em movimento, cartão na largura do conteúdo, nome inteiro no 1º viewport, dentro
    do banner e sem colidir com a foto nem com o orbe, notebook com o cartão inteiro na 1ª tela (até
@@ -363,7 +374,7 @@ segue `null`: o PDF do currículo lista as datas.
    completo sem cobrir o cartão, nada cortado e página sem alargar (inclusive no último passo e no case
    aberto), telefone, e-mail e botões sem quebrar, item da seção aceso, "Pedir orçamento" e o botão do
    serviço caindo nas opções do formulário, lista de serviços abrindo, trocando e levando ao case,
-   mensagem sem prazo/investimento, trajetória sem datas,
+   mensagem sem prazo/investimento, trajetória sem datas e, no celular, curta (abre ao tocar),
    projetos sem quantidade à vista, sprite íntegro, touch targets ≥ 44×44, link `wa.me` correto, fallback da API,
    drawer/dialog/Esc, reduced motion → orbe parado do banner, sem canvas.
 4. Revisar visualmente os PNGs em `qa-artifacts/` (gitignored). Encerrar o servidor.

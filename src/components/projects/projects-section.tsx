@@ -186,8 +186,8 @@ export function ProjectsSection() {
           id="projetos-titulo"
           index="02"
           label="Projetos"
-          title="Produtos reais, rodando em produção."
-          intro="Lojas, plataformas e automações que resolvem problemas de negócio de verdade. Abra cada case para ver desafio, solução e stack."
+          title="Projetos reais, para negócios de verdade."
+          intro="Loja de roupa, barbearia, contabilidade, restaurante. Abra cada case para ver o desafio, a solução e o resultado."
         />
 
         <div role="group" aria-label="Filtrar projetos por categoria" className="mt-8 flex flex-wrap gap-2 md:mt-14">

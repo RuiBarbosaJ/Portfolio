@@ -8,6 +8,7 @@ import {
   Store,
   type LucideIcon,
 } from "lucide-react";
+import { JourneyFold, JourneyMeta } from "@/components/sections/journey-fold";
 import { Reveal } from "@/components/ui/reveal";
 import { education, experience, type JourneyGroup, type JourneyItemIcon } from "@/data/journey";
 
@@ -25,23 +26,23 @@ const MARK_ICONS: Record<NonNullable<JourneyGroup["markIcon"]>, LucideIcon> = {
   book: BookOpen,
 };
 
-/** Empresa/instituição com as passagens penduradas num tronco (└─). */
-function Group({ group }: { group: JourneyGroup }) {
+/** Empresa/instituição com as passagens penduradas num tronco (└─). `startOpen`: a 1ª já vem aberta. */
+function Group({ group, startOpen }: { group: JourneyGroup; startOpen: boolean }) {
   const MarkIcon = group.markIcon ? MARK_ICONS[group.markIcon] : null;
 
   return (
     <li className="journey-group">
-      <div className="flex items-start gap-4">
+      <div className="flex items-start gap-[min(1rem,5vw)]">
         <span aria-hidden="true" className="journey-mark">
           {MarkIcon ? <MarkIcon size={16} strokeWidth={1.5} /> : group.monogram}
         </span>
         <div className="flex min-h-10 min-w-0 flex-1 flex-wrap items-center justify-between gap-x-4 gap-y-1">
           <h4 className="min-w-0 text-[1.0625rem] font-medium text-fg [overflow-wrap:anywhere]">{group.name}</h4>
           {(group.place || group.current) && (
-            <p className="label-mono flex min-w-0 items-center gap-2.5 text-subtle [overflow-wrap:anywhere]">
+            <p className="label-mono flex min-w-0 flex-wrap items-center gap-x-2.5 text-subtle [overflow-wrap:anywhere]">
               {group.place}
               {group.current && (
-                <span className="inline-flex items-center gap-1.5 text-fg">
+                <span className="inline-flex shrink-0 items-center gap-1.5 text-fg">
                   <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-white" />
                   Atual
                 </span>
@@ -52,26 +53,33 @@ function Group({ group }: { group: JourneyGroup }) {
       </div>
 
       <ul className="journey-items">
-        {group.items.map((item) => {
+        {group.items.map((item, index) => {
           const Icon = ITEM_ICONS[item.icon];
           return (
             <li key={item.title} className="journey-item">
               <span aria-hidden="true" className="journey-node">
                 <Icon size={14} strokeWidth={1.5} />
               </span>
-              <p className="text-base text-fg [overflow-wrap:anywhere]">{item.title}</p>
-              <p className="label-mono mt-1.5 text-[0.6875rem] text-subtle">{item.meta}</p>
-              {item.gained && (
-                <p className="mt-3 max-w-prose text-pretty text-[0.9375rem] leading-relaxed text-muted">{item.gained}</p>
-              )}
-              {item.tags && item.tags.length > 0 && (
-                <ul className="mt-3.5 flex flex-wrap gap-1.5">
-                  {item.tags.map((tag) => (
-                    <li key={tag} className="journey-tag">
-                      {tag}
-                    </li>
-                  ))}
-                </ul>
+              {item.gained ? (
+                <JourneyFold title={item.title} meta={item.meta} startOpen={startOpen && index === 0}>
+                  <p className="mt-3 max-w-prose text-pretty text-[0.9375rem] leading-relaxed text-muted">
+                    {item.gained}
+                  </p>
+                  {item.tags && (
+                    <ul className="mt-3.5 flex flex-wrap gap-1.5">
+                      {item.tags.map((tag) => (
+                        <li key={tag} className="journey-tag">
+                          {tag}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </JourneyFold>
+              ) : (
+                <>
+                  <p className="text-base text-fg [overflow-wrap:anywhere]">{item.title}</p>
+                  <JourneyMeta>{item.meta}</JourneyMeta>
+                </>
               )}
             </li>
           );
@@ -89,8 +97,8 @@ function Column({ title, groups }: { title: string; groups: readonly JourneyGrou
         {title}
       </h3>
       <ul className="mt-6 border-t border-line">
-        {groups.map((group) => (
-          <Group key={group.name} group={group} />
+        {groups.map((group, index) => (
+          <Group key={group.name} group={group} startOpen={index === 0} />
         ))}
       </ul>
     </>

@@ -56,7 +56,7 @@ o cartão é a única área em cores do site (pedido do Rui). Tudo o que não co
 
 ## 3. Composição — autoral, não template
 
-- **Hero = cartão de perfil no formato do LinkedIn** (pessoal, não pitch — pedido do Rui, dez/2026;
+- **Hero = cartão de perfil no formato do LinkedIn** (pessoal: a venda é uma linha só — pedido do Rui, dez/2026;
   `hero.tsx`, estilos no bloco "Hero: cartão de perfil" do `globals.css`), na largura toda do conteúdo:
   - banner com a paisagem da capa do LinkedIn dele (pôr do sol + ondas em camadas), redesenhada
     em vetor (`src/assets/profile/banner.svg`, gerado por `scripts/banner/build-banner.py` a partir
@@ -65,15 +65,16 @@ o cartão é a única área em cores do site (pedido do Rui). Tudo o que não co
     aro, nas cores da paisagem, em movimento;
   - nome (h1) em vidro sobre o banner (ver abaixo) e foto redonda em cores (`profile.photo`; sem
     foto, monograma) sobre a borda do banner, com aro da cor do cartão;
-  - abaixo: `Dev · AI Eng` (`profile.tagline`), local + link "Informações de contato"
+  - abaixo: `Dev · AI Eng` (`profile.tagline`), "Sites, lojas online e sistemas sob medida"
+    (`profile.offer`, branco como o cargo e um corpo menor), local + link "Informações de contato"
     (→ `#contato-direto`), pílulas `.pill-solid` "Disponível para projetos" (→ `#orcamento`) e
     `.pill-outline` "Enviar mensagem" (WhatsApp; no celular, "Mensagem"), ícones redondos das redes e bio curta em 1ª
     pessoa, separada por hairline;
   - layout pela largura do **cartão** (container `profile`, não a tela): < 19,5rem = banner 4:3, nome na
-    base do banner, foto embaixo à esquerda sobrepondo o banner e tudo empilhado · ≥ 19,5rem = cargo,
-    local e contato ao lado da foto, ações na largura toda (a bio começa na 1ª tela) · ≥ 32rem = banner
-    2,4:1, cargo e ações à direita da foto · ≥ 40rem = local e "Informações de contato" na mesma linha
-    (antes disso empilhados, senão o "·" fica pendurado na quebra) · ≥ 42rem = foto de 10rem e banner
+    base do banner, foto embaixo à esquerda sobrepondo o banner e tudo empilhado · ≥ 19,5rem = cargo
+    e o que ele faz ao lado da foto (o bloco fica da altura dela), local + contato numa linha ("Imperatriz,
+    MA", sem o país) e ações na largura toda (a bio começa na 1ª tela) · ≥ 32rem = banner 2,4:1, tudo à
+    direita da foto · ≥ 40rem = local completo · ≥ 42rem = foto de 10rem e banner
     com altura mínima de 17,5rem até chegar a 4:1 · ≥ 68rem = bio em coluna própria à direita · telas
     baixas (deitado, até 40rem de altura) = banner entre 4:1 e 5:1 conforme a altura (`42svh`), nome
     numa linha, respiros menores e foto subindo só um pouco (`--overlap: 0.1`), para o nome ficar a
@@ -125,7 +126,8 @@ o cartão é a única área em cores do site (pedido do Rui). Tudo o que não co
 - **Ações:** uma principal com um nome só, "Pedir orçamento"; o rótulo diz o que acontece. Duas ações
   do mesmo item ficam lado a lado ("WhatsApp" e "+ Orçamento"; "Ver case" e "Visitar projeto") e, em
   cartões vizinhos, na mesma linha (no pé do cartão). O rótulo quebra entre palavras, nunca no meio.
-- **Menu sempre à vista** (≤ 3 itens, sem botão nem tela cheia): `.nav-link` com linha sob o item da
+- **Menu sempre à vista** (Serviços · Projetos · Trajetória; o contato é o botão ao lado; sem botão de menu
+  nem tela cheia; no celular a Trajetória sai para o botão caber): `.nav-link` com linha sob o item da
   seção em leitura. No celular a barra é sólida; do tablet para cima, translúcida com desfoque leve.
   Só com a letra muito ampliada (ou zoom alto) ela deixa de ser fixa e rola com a página.
 - **Opções de formulário:** no celular, linhas de largura inteira coladas (`.choices`); a partir de
@@ -139,7 +141,8 @@ o cartão é a única área em cores do site (pedido do Rui). Tudo o que não co
 - **Trajetória = árvore, não linha do tempo**: 2 colunas (Experiência | Formação); marca da
   empresa (monograma ou ícone) no topo do tronco, papéis como ramos com nó de ícone, meta em
   mono, "o que somou" em `text-muted` e tags com borda. Sem datas (pedido do Rui): o vínculo de hoje
-  leva "● Atual" escrito.
+  leva "● Atual" escrito. No celular e no tablet, texto e tags abrem ao tocar, com o mesmo + dos Serviços
+  (`.fold-toggle` + `.fold-sign`: use os dois em qualquer lista que abra).
 - **Estados ligados = tecla acesa**: toggles (`aria-pressed`) acendem em branco com texto
   preto, como os filtros de projetos (`projects-section.tsx`). Nunca sinalize
   estado só por cor de borda; em `forced-colors` o estado ganha contorno `Highlight`.
