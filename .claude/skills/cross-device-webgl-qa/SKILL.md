@@ -90,7 +90,8 @@ mesmo princípio): com a máquina carregada, a rolagem suave demora até ~2 s pa
   probe falha e o tier cai para `low` mesmo com `?tier=`.
 - **Orbe:** `document.querySelector('[data-render]').dataset` mostra `render`
   (`webgl`/`loading`/`fallback`), `tier` e `failure` (`error`, `context-lost` ou `performance`). O
-  HTML do servidor sai como `fallback`: para testar uma queda, espere `[data-failure]`. Só layout?
+  HTML do servidor sai como `fallback`: para testar uma queda, espere `[data-failure]`
+  (`context-lost` some ~0,6 s depois, quando a cena volta). Só layout?
   `?tier=low` é mais rápido (o orbe parado já está no banner).
 - **Contraste do vidro (medição manual, refazer ao mexer no filtro ou no banner):** screenshot do
   hero em cada largura (320–1920 e celular deitado); em cada ponto da borda das letras, compare a
